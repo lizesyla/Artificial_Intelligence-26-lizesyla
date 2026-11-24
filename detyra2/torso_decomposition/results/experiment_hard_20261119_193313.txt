@@ -1,0 +1,60 @@
+=== hard: n = 2426, m = 253895, local search budget = 300 iterations ===
+method             seed  w(t=0)  curve HV     HV20     sec
+greedy/random         0     501    0.1036   0.0989     0.0
+greedy/random         1     501    0.1035   0.0988     0.1
+greedy/random         2     501    0.1035   0.0987     0.1
+greedy/degree         0     499    0.1066   0.1017     0.0
+greedy/degree         1     499    0.1066   0.1017     0.0
+greedy/degree         2     499    0.1066   0.1017     0.0
+greedy/mindeg         0     499    0.1066   0.1017     0.5
+greedy/mindeg         1     499    0.1066   0.1017     0.5
+greedy/mindeg         2     499    0.1066   0.1017     0.5
+greedy/frontier       0     499    0.1972   0.1911     0.2
+greedy/frontier       1     499    0.1972   0.1911     0.3
+greedy/frontier       2     499    0.1972   0.1911     0.2
+grasp/frontier        0     499    0.2372   0.2317     3.5
+grasp/frontier        1     499    0.2374   0.2323     3.3
+grasp/frontier        2     499    0.2373   0.2318     3.6
+hc/rebuild            0     499    0.2375   0.2321    99.7
+hc/rebuild            1     499    0.2375   0.2327   111.3
+hc/rebuild            2     499    0.2375   0.2321   111.5
+sa/rebuild            0     499    0.2374   0.2322   116.0
+sa/rebuild            1     499    0.2374   0.2327   117.5
+sa/rebuild            2     499    0.2374   0.2322   125.0
+sa/insert             0     499    0.2470   0.2387    17.3
+sa/insert             1     499    0.2483   0.2408    18.2
+sa/insert             2     499    0.2465   0.2388    17.6
+
+method             HV20 mean     best
+greedy/random         0.0988   0.0989
+greedy/degree         0.1017   0.1017
+greedy/mindeg         0.1017   0.1017
+greedy/frontier       0.1911   0.1911
+grasp/frontier        0.2320   0.2323
+hc/rebuild            0.2323   0.2327
+sa/rebuild            0.2323   0.2327
+sa/insert             0.2395   0.2408
+all runs combined              0.2413
+best submission -> results/best_submission_hard.json
+    t   torso size   width
+   39         2387     497
+  338         2088     492
+  939         1487     489
+ 1612          814     455
+ 1646          780     421
+ 1680          746     387
+ 1714          712     353
+ 1748          678     319
+ 1782          644     285
+ 1816          610     251
+ 1850          576     217
+ 1884          542     183
+ 1918          508     149
+ 1953          473     115
+ 2017          409      90
+ 2080          346      74
+ 2142          284      53
+ 2204          222      35
+ 2292          134      23
+ 2374           52      11
+

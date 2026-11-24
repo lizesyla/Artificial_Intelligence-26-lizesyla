@@ -1,0 +1,29 @@
+Instance : hard  (n = 2426 nodes, m = 253895 edges)
+Algorithm: greedy   start: random   seed: 1
+Time     : 0.1 s
+Width of the whole permutation (t = 0): start 501, best 501
+Curve hypervolume (normalised): start 0.1035 -> final 0.1035
+Archive  : 501 Pareto points, HV(all) = 0.1035
+Submission: 20 vectors, HV20 = 120025  (normalised 0.0988)
+
+    t   torso size   width
+ 1947          479     477
+ 1971          455     454
+ 1994          432     431
+ 2018          408     407
+ 2042          384     383
+ 2066          360     359
+ 2090          336     335
+ 2114          312     311
+ 2138          288     287
+ 2162          264     263
+ 2186          240     239
+ 2210          216     215
+ 2234          192     191
+ 2258          168     167
+ 2282          144     143
+ 2306          120     119
+ 2330           96      95
+ 2354           72      71
+ 2378           48      47
+ 2402           24      23

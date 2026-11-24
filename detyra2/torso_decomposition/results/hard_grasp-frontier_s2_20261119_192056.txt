@@ -1,0 +1,29 @@
+Instance : hard  (n = 2426 nodes, m = 253895 edges)
+Algorithm: grasp   start: frontier   seed: 2   GRASP starts: 10
+Time     : 3.6 s
+Width of the whole permutation (t = 0): start 500, best 499
+Curve hypervolume (normalised): start 0.2373 -> final 0.2373
+Archive  : 500 Pareto points, HV(all) = 0.2387
+Submission: 20 vectors, HV20 = 281749  (normalised 0.2318)
+
+    t   torso size   width
+    0         2426     499
+ 1599          827     468
+ 1630          796     437
+ 1662          764     405
+ 1694          732     373
+ 1726          700     341
+ 1758          668     309
+ 1790          636     277
+ 1822          604     245
+ 1854          572     213
+ 1886          540     181
+ 1918          508     149
+ 1950          476     117
+ 2001          425     100
+ 2064          362      85
+ 2113          313      68
+ 2169          257      48
+ 2206          220      35
+ 2293          133      23
+ 2375           51      11
