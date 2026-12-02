@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Blocked N-Queens - A* search
-============================
+Blocked N-Queens - A* search with several heuristics
+====================================================
 
 Course : Artificial Intelligence - Assignment 2, Part 1
 Problem: https://dtai.cs.kuleuven.be/events/ASP-competition/Benchmarks/BlockedQueens.shtml
@@ -24,14 +24,27 @@ Heuristics (h estimates the remaining cost = queens still to place)
 -------------------------------------------------------------------
     h0  zero        : 0                                  (A* = uniform-cost search)
     h1  queens left : N - k                              admissible
+    h2  attacked    : (N - k) + (attacked free squares in the
+                      remaining rows) / N                not admissible
+    h3  scarcity    : sum over remaining rows of N / avail(r)
+                      (inf if some row has avail = 0)    not admissible
+    h4  proposed    : N - k, or inf if the state can no longer be completed
+                      by the tests: a remaining row with no safe square,
+                      too few usable columns, or no perfect matching between
+                      remaining rows and free columns.   admissible + consistent
+                      Ties of f are broken by the attacked-squares count of h2
+                      (fewer attacked squares first).  This only changes the
+                      ORDER of nodes with equal f, so h4 stays admissible.
+    h4a             : h4 without the tie-breaking (to measure its effect)
 
 Usage (run inside the blocked_queens/ folder)
 ---------------------------------------------
     python blocked_queens.py --example                 # the 4x4 example of the task
     python blocked_queens.py instances/n8_b10_s0.lp    # an ASP-style instance file
-    python blocked_queens.py --n 12 --density 0.15 --seed 3 --heuristic h1
+    python blocked_queens.py --n 12 --density 0.15 --seed 3 --heuristic h4
     python blocked_queens.py --n 12 --density 0.15 --seed 3 --all-heuristics
     python blocked_queens.py --n 10 --seed 1 --save
+    python blocked_queens.py --experiment --save       # the tables of report.md
     python blocked_queens.py --test
 """
 
@@ -189,13 +202,90 @@ def h1_queens_left(inst: Instance, s: State) -> float:
     return inst.n - s.k
 
 
+def h2_attacked(inst: Instance, s: State) -> float:
+    """Queens left + (free squares in the remaining rows that are attacked) / N.
+    Prefers placements that attack few squares (the "least constraining
+    value" idea).  It is larger than N - k almost always -> NOT admissible."""
+    return (inst.n - s.k) + attacked_squares(inst, s) / inst.n
+
+
+def h3_scarcity(inst: Instance, s: State) -> float:
+    """Sum over the remaining rows of N / avail(r): a row with few safe
+    squares is expensive, a row with none makes the state hopeless (inf).
+    Rewards states where every row still has many options.  A row with
+    avail < N already costs more than 1 -> NOT admissible."""
+    total = 0.0
+    for r in range(s.k, inst.n):
+        a = popcount(safe_mask(inst, s, r))
+        if a == 0:
+            return INF
+        total += inst.n / a
+    return total
+
+
+def has_perfect_matching(rows_masks: List[int]) -> bool:
+    """Can every remaining row get its own column (Kuhn's augmenting paths)?
+    rows_masks[i] = safe columns of the i-th remaining row."""
+    match_col: Dict[int, int] = {}
+
+    def augment(i: int, seen: Set[int]) -> bool:
+        for c in bits(rows_masks[i]):
+            if c in seen:
+                continue
+            seen.add(c)
+            if c not in match_col or augment(match_col[c], seen):
+                match_col[c] = i
+                return True
+        return False
+
+    order = sorted(range(len(rows_masks)), key=lambda i: popcount(rows_masks[i]))
+    return all(augment(i, set()) for i in order)
+
+
+def h4_proposed(inst: Instance, s: State) -> float:
+    """PROPOSED admissible heuristic.
+    The true remaining cost is N - k if the state can be completed and inf
+    otherwise.  h4 returns N - k unless it can PROVE that no completion exists:
+      1. some remaining row has no safe square            (forward checking)
+      2. the remaining rows together see fewer than N - k columns
+      3. there is no perfect matching rows -> columns       (Hall's theorem)
+    Each test only says "impossible" when it really is, so h4 <= true cost."""
+    masks = []
+    union = 0
+    for r in range(s.k, inst.n):
+        m = safe_mask(inst, s, r)
+        if m == 0:
+            return INF
+        masks.append(m)
+        union |= m
+    if popcount(union) < len(masks):
+        return INF
+    if not has_perfect_matching(masks):
+        return INF
+    return inst.n - s.k
+
+
+def attacked_squares(inst: Instance, s: State) -> int:
+    """Free squares of the remaining rows attacked by the placed queens."""
+    total = 0
+    for r in range(s.k, inst.n):
+        free = inst.full & ~inst.block_mask[r]
+        total += popcount(free & ~safe_mask(inst, s, r))
+    return total
+
+
 HEURISTICS: Dict[str, Callable[[Instance, State], float]] = {
-    "h0": h0_zero, "h1": h1_queens_left,
+    "h0": h0_zero, "h1": h1_queens_left, "h2": h2_attacked,
+    "h3": h3_scarcity, "h4": h4_proposed, "h4a": h4_proposed,
 }
-HEURISTIC_NAMES = {"h0": "zero (UCS)", "h1": "queens left"}
-ADMISSIBLE = {"h0": True, "h1": True}
+HEURISTIC_NAMES = {
+    "h0": "zero (UCS)", "h1": "queens left", "h2": "attacked squares",
+    "h3": "scarcity", "h4": "proposed (FC + matching + tie-break)",
+    "h4a": "proposed without tie-break",
+}
+ADMISSIBLE = {"h0": True, "h1": True, "h2": False, "h3": False, "h4": True, "h4a": True}
 # secondary key for nodes with equal f and g (smaller first); default FIFO
-TIE_BREAK: Dict[str, Callable[[Instance, State], float]] = {}
+TIE_BREAK: Dict[str, Callable[[Instance, State], float]] = {"h4": attacked_squares}
 
 
 # --------------------------------------------------------------------------
@@ -214,7 +304,7 @@ class Result:
     heuristic: str = ""
 
 
-def astar(inst: Instance, heuristic: str = "h1", max_expanded: int = 200_000,
+def astar(inst: Instance, heuristic: str = "h4", max_expanded: int = 200_000,
           time_limit: Optional[float] = None) -> Result:
     h = HEURISTICS[heuristic]
     tb = TIE_BREAK.get(heuristic)
@@ -353,6 +443,96 @@ def run_and_print(inst: Instance, heuristic: str, max_expanded: int, time_limit,
     return res
 
 
+def experiment(save: bool, sizes=(8, 12, 16, 20, 24, 28, 32), densities=(0.10, 0.20),
+               seeds=range(5), max_expanded=50_000) -> None:
+    """Every heuristic on the same random boards; the tables of report.md."""
+    lines: List[str] = []
+
+    def out(s=""):
+        print(s, flush=True)
+        lines.append(s)
+
+    order = ["h0", "h1", "h2", "h3", "h4a", "h4"]
+    out(f"A* on random Blocked N-Queens boards, limit {max_expanded} expanded nodes")
+    out(f"{'N':>3} {'block':>6} {'seed':>4}  {'answer':<12}" +
+        "".join(f"{h:>10}" for h in order))
+    summary: Dict[Tuple[int, float, str], List[Result]] = {}
+    for n in sizes:
+        for dens in densities:
+            for seed in seeds:
+                inst = random_instance(n, dens, seed)
+                results = {h: astar(inst, h, max_expanded) for h in order}
+                statuses = {r.status for r in results.values()}
+                answer = "solvable" if FOUND in statuses else (
+                    "no solution" if NO_SOLUTION in statuses else "unknown")
+                cells = []
+                for h in order:
+                    r = results[h]
+                    summary.setdefault((n, dens, h), []).append(r)
+                    cells.append(f"{r.expanded:>10}" if r.status != LIMIT_REACHED else f"{'>' + str(max_expanded):>10}")
+                    if r.status == FOUND:
+                        assert not validate_solution(inst, r.queens)
+                out(f"{n:>3} {dens:>6.2f} {seed:>4}  {answer:<12}" + "".join(cells))
+                if save:
+                    os.makedirs(os.path.join(HERE, "instances"), exist_ok=True)
+                    with open(os.path.join(HERE, "instances", inst.name + ".lp"), "w",
+                              encoding="utf-8") as f:
+                        f.write(to_asp(inst))
+                    for h in order:
+                        buf = io.StringIO()
+                        with redirect_stdout(buf):
+                            print_run(inst, results[h])
+                        save_run(buf.getvalue(), inst, results[h])
+    out()
+    out("Summary: boards finished within the limit, mean expanded nodes, mean time (s)")
+    out(f"{'N':>3} {'block':>6}" + "".join(f"{h:>22}" for h in order))
+    for n in sizes:
+        for dens in densities:
+            cells = []
+            for h in order:
+                rs = summary[(n, dens, h)]
+                done = [r for r in rs if r.status != LIMIT_REACHED]
+                mean_e = sum(r.expanded for r in rs) / len(rs)
+                mean_t = sum(r.seconds for r in rs) / len(rs)
+                cells.append(f"{len(done)}/{len(rs)} {mean_e:>8.0f} {mean_t:>7.3f}")
+            out(f"{n:>3} {dens:>6.2f}" + "".join(f"{c:>22}" for c in cells))
+    if save:
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        with open(os.path.join(RESULTS_DIR, f"experiment_{stamp}.txt"), "w",
+                  encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+
+
+NO_SOLUTION_BOARDS = [(8, 0.30, 12), (8, 0.35, 4), (8, 0.40, 0), (10, 0.40, 4)]
+
+
+def experiment_no_solution(save: bool, max_expanded=50_000) -> None:
+    """Boards WITHOUT a solution: A* must prove it by emptying OPEN."""
+    order = ["h0", "h1", "h2", "h3", "h4a", "h4"]
+    lines = ["Boards with no solution (expanded nodes until OPEN is empty)",
+             f"{'instance':<14}" + "".join(f"{h:>8}" for h in order)]
+    for n, dens, seed in NO_SOLUTION_BOARDS:
+        inst = random_instance(n, dens, seed)
+        results = {h: astar(inst, h, max_expanded) for h in order}
+        assert all(r.status == NO_SOLUTION for r in results.values())
+        lines.append(f"{inst.name:<14}" + "".join(f"{results[h].expanded:>8}" for h in order))
+        if save:
+            os.makedirs(os.path.join(HERE, "instances"), exist_ok=True)
+            with open(os.path.join(HERE, "instances", inst.name + ".lp"), "w", encoding="utf-8") as f:
+                f.write(to_asp(inst))
+            for h in order:
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    print_run(inst, results[h])
+                save_run(buf.getvalue(), inst, results[h])
+    print("\n".join(lines))
+    if save:
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        with open(os.path.join(RESULTS_DIR, f"experiment_nosolution_{stamp}.txt"), "w",
+                  encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+
+
 def admissibility_check(sizes=(5, 6, 7, 8), seeds=range(10), density=0.15) -> Dict[str, Tuple[int, int]]:
     """Compares every heuristic with the TRUE remaining cost on every state of
     small boards.  Returns {h: (states where h > true cost, states checked)}."""
@@ -432,7 +612,7 @@ class TestAStar(unittest.TestCase):
 
     def test_classic_queens_without_blocks(self):
         for n in (1, 4, 5, 6, 8):
-            r = astar(Instance(n), "h1")
+            r = astar(Instance(n), "h4")
             self.assertEqual(r.status, FOUND)
             self.assertEqual(validate_solution(Instance(n), r.queens), [])
 
@@ -441,7 +621,8 @@ class TestAStar(unittest.TestCase):
             for h in HEURISTICS:
                 self.assertEqual(astar(Instance(n), h).status, NO_SOLUTION)
         full_row = Instance(5, {(2, c) for c in range(5)})
-        self.assertEqual(astar(full_row, "h1").status, NO_SOLUTION)
+        self.assertEqual(astar(full_row, "h4").status, NO_SOLUTION)
+        self.assertEqual(astar(full_row, "h4").expanded, 0)   # h4 sees it at once
 
     def test_agrees_with_dfs(self):
         rng = random.Random(2)
@@ -454,15 +635,63 @@ class TestAStar(unittest.TestCase):
                 if truth:
                     self.assertEqual(validate_solution(inst, r.queens), [])
 
+    def test_tie_break_keeps_cost(self):
+        rng = random.Random(4)
+        for _ in range(20):
+            inst = random_instance(rng.randint(6, 12), 0.15, rng.randint(0, 999))
+            a, b = astar(inst, "h4"), astar(inst, "h4a")
+            self.assertEqual(a.status, b.status)
+            self.assertEqual(a.cost, b.cost)
+
     def test_limit(self):
         r = astar(random_instance(14, 0.1, 0), "h0", max_expanded=50)
         self.assertEqual(r.status, LIMIT_REACHED)
 
+    def test_h4_never_expands_more_than_h1(self):
+        # same tie-breaking, h4 only removes hopeless subtrees
+        rng = random.Random(3)
+        for _ in range(30):
+            inst = random_instance(rng.randint(6, 12), 0.15, rng.randint(0, 999))
+            self.assertLessEqual(astar(inst, "h4a").expanded, astar(inst, "h1").expanded)
+
+
 class TestHeuristics(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.check = admissibility_check(sizes=(5, 6, 7), seeds=range(6))
+
     def test_admissible_ones_never_overestimate(self):
-        check = admissibility_check(sizes=(5, 6, 7), seeds=range(6))
-        for h in HEURISTICS:
-            self.assertEqual(check[h][0], 0, h)
+        for h in ("h0", "h1", "h4", "h4a"):
+            self.assertEqual(self.check[h][0], 0, h)
+
+    def test_inadmissible_ones_do_overestimate(self):
+        for h in ("h2", "h3"):
+            self.assertGreater(self.check[h][0], 0, h)
+
+    def test_matching(self):
+        self.assertTrue(has_perfect_matching([0b011, 0b110, 0b100]))
+        self.assertFalse(has_perfect_matching([0b001, 0b001, 0b110]))   # Hall violated
+        self.assertTrue(has_perfect_matching([]))
+
+    def test_h4_is_consistent(self):
+        # h(s) <= 1 + h(child) for every edge (finite values)
+        rng = random.Random(5)
+        for _ in range(20):
+            inst = random_instance(rng.randint(5, 8), 0.15, rng.randint(0, 999))
+            for s in all_states(inst):
+                hs = h4_proposed(inst, s)
+                for c in bits(safe_mask(inst, s, s.k)) if s.k < inst.n else []:
+                    hc = h4_proposed(inst, s.child(inst, c))
+                    if hs != INF and hc != INF:
+                        self.assertLessEqual(hs, 1 + hc)
+
+    def test_h4_inf_means_dead_end(self):
+        rng = random.Random(6)
+        for _ in range(20):
+            inst = random_instance(rng.randint(5, 8), 0.2, rng.randint(0, 999))
+            for s in all_states(inst):
+                if h4_proposed(inst, s) == INF:
+                    self.assertFalse(completable(inst, s))
 
 
 # --------------------------------------------------------------------------
@@ -473,11 +702,12 @@ def main(argv=None) -> int:
     ap.add_argument("--n", type=int, help="random board of size N")
     ap.add_argument("--density", type=float, default=0.15, help="share of blocked squares (default 0.15)")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--heuristic", choices=list(HEURISTICS), default="h1")
+    ap.add_argument("--heuristic", choices=list(HEURISTICS), default="h4")
     ap.add_argument("--all-heuristics", action="store_true")
     ap.add_argument("--max-expanded", type=int, default=200_000)
     ap.add_argument("--time-limit", type=float, default=None)
     ap.add_argument("--save", action="store_true", help="save output in results/")
+    ap.add_argument("--experiment", action="store_true")
     ap.add_argument("--admissibility", action="store_true",
                     help="compare every heuristic with the true cost on small boards")
     ap.add_argument("--test", action="store_true")
@@ -486,6 +716,11 @@ def main(argv=None) -> int:
     if a.test:
         r = unittest.main(argv=[sys.argv[0], "-v"], exit=False)
         return 0 if r.result.wasSuccessful() else 1
+    if a.experiment:
+        experiment(a.save)
+        print()
+        experiment_no_solution(a.save)
+        return 0
     if a.admissibility:
         for h, (over, total) in admissibility_check().items():
             print(f"{h:<3} {HEURISTIC_NAMES[h]:<38} h > true cost in {over:>6} of {total} states"
