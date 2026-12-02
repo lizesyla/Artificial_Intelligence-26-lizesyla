@@ -1,0 +1,21 @@
+Instance : n12_b20_s4  (N = 12, blocked squares = 29)
+Heuristic: h2 - attacked squares (not admissible)
+Status   : FOUND
+Nodes    : 116 expanded, 445 generated, 0 pruned (h = inf), max OPEN = 333
+Time     : 0.0020 s
+Cost     : 12   validation: OK
+Answer   : queen(1,7). queen(2,3). queen(3,8). queen(4,11). queen(5,1). queen(6,4). queen(7,9). queen(8,5). queen(9,12). queen(10,10). queen(11,6). queen(12,2).
+
+     1  2  3  4  5  6  7  8  9 10 11 12
+  1  .  .  .  #  .  #  Q  .  .  .  .  .
+  2  .  .  Q  #  .  #  .  .  .  .  .  #
+  3  #  .  #  #  .  .  .  Q  .  #  #  .
+  4  .  .  .  #  .  .  .  .  #  .  Q  .
+  5  Q  .  .  .  .  .  .  .  #  .  .  .
+  6  #  .  .  Q  .  .  .  .  .  .  #  .
+  7  .  .  #  .  .  #  .  .  Q  .  #  .
+  8  .  .  .  .  Q  .  .  .  #  .  .  .
+  9  .  .  .  .  .  #  #  #  .  .  #  Q
+ 10  .  .  .  .  .  .  .  .  .  Q  #  .
+ 11  #  .  #  .  .  Q  #  #  .  .  .  .
+ 12  .  Q  #  .  .  .  .  .  .  .  .  .

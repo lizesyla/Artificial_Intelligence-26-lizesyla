@@ -1,0 +1,5 @@
+Instance : n32_b20_s0  (N = 32, blocked squares = 205)
+Heuristic: h2 - attacked squares (not admissible)
+Status   : LIMIT_REACHED
+Nodes    : 50000 expanded, 895094 generated, 0 pruned (h = inf), max OPEN = 845095
+Time     : 16.4506 s

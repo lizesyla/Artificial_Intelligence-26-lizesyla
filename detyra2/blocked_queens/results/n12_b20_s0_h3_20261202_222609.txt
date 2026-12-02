@@ -1,0 +1,21 @@
+Instance : n12_b20_s0  (N = 12, blocked squares = 29)
+Heuristic: h3 - scarcity (not admissible)
+Status   : FOUND
+Nodes    : 3985 expanded, 14333 generated, 481 pruned (h = inf), max OPEN = 9868
+Time     : 0.0824 s
+Cost     : 12   validation: OK
+Answer   : queen(1,7). queen(2,5). queen(3,3). queen(4,9). queen(5,12). queen(6,10). queen(7,2). queen(8,6). queen(9,1). queen(10,11). queen(11,4). queen(12,8).
+
+     1  2  3  4  5  6  7  8  9 10 11 12
+  1  .  .  .  .  .  .  Q  .  .  #  #  .
+  2  #  .  .  .  Q  .  #  .  .  .  .  .
+  3  #  .  Q  .  .  .  .  .  .  .  .  #
+  4  .  .  .  #  .  .  .  .  Q  .  .  .
+  5  .  .  .  .  .  .  .  #  .  .  .  Q
+  6  .  .  .  .  #  .  #  .  #  Q  .  .
+  7  #  Q  .  .  .  #  .  .  .  .  .  .
+  8  .  .  .  .  .  Q  #  #  .  #  .  .
+  9  Q  .  #  .  .  .  .  #  .  .  .  #
+ 10  .  .  .  .  .  .  .  #  #  .  Q  .
+ 11  .  .  #  Q  #  .  #  .  .  #  #  #
+ 12  .  .  .  .  #  #  .  Q  .  .  .  .

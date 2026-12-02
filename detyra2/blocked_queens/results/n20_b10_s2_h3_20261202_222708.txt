@@ -1,0 +1,5 @@
+Instance : n20_b10_s2  (N = 20, blocked squares = 40)
+Heuristic: h3 - scarcity (not admissible)
+Status   : LIMIT_REACHED
+Nodes    : 50000 expanded, 428735 generated, 0 pruned (h = inf), max OPEN = 378736
+Time     : 3.7807 s

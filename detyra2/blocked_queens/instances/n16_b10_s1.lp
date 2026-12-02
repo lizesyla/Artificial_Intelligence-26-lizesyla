@@ -1,0 +1,27 @@
+num(1). num(2). num(3). num(4). num(5). num(6). num(7). num(8). num(9). num(10). num(11). num(12). num(13). num(14). num(15). num(16).
+block(1,8).
+block(2,1).
+block(2,9).
+block(2,15).
+block(4,6).
+block(5,2).
+block(5,5).
+block(7,2).
+block(7,4).
+block(7,15).
+block(8,4).
+block(8,9).
+block(8,13).
+block(8,15).
+block(10,2).
+block(10,12).
+block(11,7).
+block(13,3).
+block(13,4).
+block(13,5).
+block(13,10).
+block(13,14).
+block(14,6).
+block(14,9).
+block(15,5).
+block(16,12).

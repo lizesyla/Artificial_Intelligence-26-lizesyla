@@ -1,0 +1,5 @@
+Instance : n16_b10_s2  (N = 16, blocked squares = 26)
+Heuristic: h0 - zero (UCS) (admissible)
+Status   : LIMIT_REACHED
+Nodes    : 50000 expanded, 292362 generated, 0 pruned (h = inf), max OPEN = 242363
+Time     : 0.4427 s

@@ -1,0 +1,17 @@
+Instance : n8_b10_s2  (N = 8, blocked squares = 6)
+Heuristic: h4a - proposed without tie-break (admissible)
+Status   : FOUND
+Nodes    : 32 expanded, 67 generated, 28 pruned (h = inf), max OPEN = 12
+Time     : 0.0010 s
+Cost     : 8   validation: OK
+Answer   : queen(1,1). queen(2,7). queen(3,4). queen(4,6). queen(5,8). queen(6,2). queen(7,5). queen(8,3).
+
+     1  2  3  4  5  6  7  8
+  1  Q  .  .  .  .  #  .  #
+  2  .  .  #  .  .  .  Q  .
+  3  .  .  .  Q  .  .  .  #
+  4  .  .  .  .  .  Q  .  .
+  5  .  .  .  .  .  .  .  Q
+  6  .  Q  .  .  .  .  .  .
+  7  .  .  .  .  Q  #  .  .
+  8  .  .  Q  .  .  .  #  .

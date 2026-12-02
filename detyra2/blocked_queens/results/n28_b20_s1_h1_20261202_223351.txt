@@ -1,0 +1,5 @@
+Instance : n28_b20_s1  (N = 28, blocked squares = 157)
+Heuristic: h1 - queens left (admissible)
+Status   : LIMIT_REACHED
+Nodes    : 50000 expanded, 50174 generated, 0 pruned (h = inf), max OPEN = 194
+Time     : 0.0746 s

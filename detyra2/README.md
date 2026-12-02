@@ -6,7 +6,7 @@ Përshkrimi i detyrës: [Detyra2.md](https://github.com/adrianymeri/Artificial-I
 
 | Pjesa | Problemi | Teknika | Dosja | Statusi |
 |---|---|---|---|---|
-| 1 | Blocked N-Queens | A* me të paktën tri heuristika, njëra *admissible* | [`blocked_queens/`](blocked_queens/) | — |
+| 1 | Blocked N-Queens | A* me pesë heuristika, përfshirë heuristikën e propozuar *admissible* h4 | [`blocked_queens/`](blocked_queens/) | ✅ gati |
 | 2 | Vendosja e 100 mysafirëve në 10 tavolina | Formula SAT | [`sat_seating/`](sat_seating/) | — |
 | 3 | Killer Sudoku | Constraint Programming (CSP) | [`killer_sudoku/`](killer_sudoku/) | — |
 | 4 | Torso Decompositions (ESA SpOC-3) | Metaheuristika: GRASP, Hill Climbing, Simulated Annealing | [`torso_decomposition/`](torso_decomposition/) | ✅ gati |
@@ -16,8 +16,13 @@ Përshkrimi i detyrës: [Detyra2.md](https://github.com/adrianymeri/Artificial-I
 Python 3.8 ose më i ri, pa paketa të jashtme. Komandat ekzekutohen nga dosja e secilës pjesë:
 
 ```bash
+# Pjesa 1 — Blocked N-Queens
+cd detyra2/blocked_queens
+python blocked_queens.py --test
+python blocked_queens.py --example
+
 # Pjesa 4 — Torso Decompositions
-cd detyra2/torso_decomposition
+cd ../torso_decomposition
 python torso_decomposition.py --test
 python torso_decomposition.py easy
 ```

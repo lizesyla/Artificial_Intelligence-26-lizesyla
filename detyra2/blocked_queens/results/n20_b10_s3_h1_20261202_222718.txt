@@ -1,0 +1,5 @@
+Instance : n20_b10_s3  (N = 20, blocked squares = 40)
+Heuristic: h1 - queens left (admissible)
+Status   : LIMIT_REACHED
+Nodes    : 50000 expanded, 50089 generated, 0 pruned (h = inf), max OPEN = 107
+Time     : 0.0676 s

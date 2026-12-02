@@ -1,0 +1,5 @@
+Instance : n32_b20_s0  (N = 32, blocked squares = 205)
+Heuristic: h4a - proposed without tie-break (admissible)
+Status   : LIMIT_REACHED
+Nodes    : 50000 expanded, 117137 generated, 66912 pruned (h = inf), max OPEN = 247
+Time     : 2.4888 s

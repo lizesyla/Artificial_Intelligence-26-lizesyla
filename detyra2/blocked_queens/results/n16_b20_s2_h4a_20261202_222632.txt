@@ -1,0 +1,25 @@
+Instance : n16_b20_s2  (N = 16, blocked squares = 51)
+Heuristic: h4a - proposed without tie-break (admissible)
+Status   : FOUND
+Nodes    : 517 expanded, 1152 generated, 594 pruned (h = inf), max OPEN = 51
+Time     : 0.0103 s
+Cost     : 16   validation: OK
+Answer   : queen(1,1). queen(2,3). queen(3,5). queen(4,2). queen(5,13). queen(6,10). queen(7,12). queen(8,15). queen(9,6). queen(10,16). queen(11,14). queen(12,8). queen(13,4). queen(14,7). queen(15,9). queen(16,11).
+
+     1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+  1  Q  .  .  .  .  .  #  #  .  #  .  .  .  .  .  .
+  2  .  .  Q  .  .  #  .  #  .  .  .  .  #  .  .  .
+  3  .  .  #  .  Q  .  .  .  #  .  #  #  #  #  .  .
+  4  .  Q  .  .  .  .  #  .  .  .  .  #  #  .  .  .
+  5  #  .  .  .  #  .  .  .  .  .  .  .  Q  .  #  .
+  6  .  #  .  #  .  .  .  .  .  Q  .  .  #  #  .  #
+  7  .  #  .  .  #  .  .  .  .  .  .  Q  #  .  #  .
+  8  .  #  .  .  .  .  .  #  .  .  .  .  .  .  Q  .
+  9  #  .  #  .  .  Q  #  .  .  .  .  #  .  .  .  #
+ 10  .  .  .  .  #  .  .  .  .  .  .  #  .  .  .  Q
+ 11  .  .  .  #  .  .  .  .  .  .  .  #  .  Q  #  .
+ 12  .  .  .  .  .  .  .  Q  .  #  .  .  #  .  .  .
+ 13  .  .  .  Q  .  .  .  .  .  .  .  .  .  #  .  #
+ 14  .  .  .  .  .  #  Q  .  .  .  #  .  #  .  #  .
+ 15  .  .  .  .  .  .  #  .  Q  .  .  .  .  .  .  .
+ 16  #  .  .  #  .  .  .  .  .  .  Q  #  .  .  .  .

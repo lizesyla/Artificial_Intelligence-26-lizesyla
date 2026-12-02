@@ -1,0 +1,21 @@
+Instance : n12_b10_s0  (N = 12, blocked squares = 14)
+Heuristic: h4 - proposed (FC + matching + tie-break) (admissible)
+Status   : FOUND
+Nodes    : 71 expanded, 164 generated, 60 pruned (h = inf), max OPEN = 39
+Time     : 0.0020 s
+Cost     : 12   validation: OK
+Answer   : queen(1,12). queen(2,1). queen(3,3). queen(4,7). queen(5,11). queen(6,4). queen(7,8). queen(8,10). queen(9,5). queen(10,2). queen(11,6). queen(12,9).
+
+     1  2  3  4  5  6  7  8  9 10 11 12
+  1  .  .  .  .  .  .  .  .  .  .  #  Q
+  2  Q  .  .  .  .  .  .  .  .  .  .  .
+  3  .  .  Q  .  .  .  .  .  .  .  .  #
+  4  .  .  .  .  .  .  Q  .  .  .  .  .
+  5  .  .  .  .  .  .  .  #  .  .  Q  .
+  6  .  .  .  Q  .  .  #  .  .  .  .  .
+  7  #  .  .  .  .  #  .  Q  .  .  .  .
+  8  .  .  .  .  .  .  .  #  .  Q  .  .
+  9  .  .  #  .  Q  .  .  #  .  .  .  #
+ 10  .  Q  .  .  .  .  .  .  .  .  .  .
+ 11  .  .  #  .  #  Q  .  .  .  #  #  .
+ 12  .  .  .  .  .  .  .  .  Q  .  .  .

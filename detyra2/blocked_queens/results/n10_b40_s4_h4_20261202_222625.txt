@@ -1,0 +1,18 @@
+Instance : n10_b40_s4  (N = 10, blocked squares = 40)
+Heuristic: h4 - proposed (FC + matching + tie-break) (admissible)
+Status   : NO_SOLUTION
+Nodes    : 96 expanded, 173 generated, 78 pruned (h = inf), max OPEN = 8
+Time     : 0.0037 s
+The whole search space was explored: this board has NO solution.
+
+     1  2  3  4  5  6  7  8  9 10
+  1  .  .  #  #  .  .  .  #  #  .
+  2  .  #  .  #  .  #  .  #  .  #
+  3  .  #  #  .  #  .  .  #  #  .
+  4  #  #  .  #  #  #  .  #  #  #
+  5  .  .  .  #  .  .  #  #  .  #
+  6  #  #  .  .  .  .  .  .  .  .
+  7  .  #  .  .  #  .  #  .  #  .
+  8  #  .  .  .  .  .  .  .  #  .
+  9  #  .  .  .  .  .  .  #  .  .
+ 10  .  .  #  .  .  .  #  #  .  #

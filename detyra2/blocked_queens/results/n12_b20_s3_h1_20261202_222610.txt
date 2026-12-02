@@ -1,0 +1,21 @@
+Instance : n12_b20_s3  (N = 12, blocked squares = 29)
+Heuristic: h1 - queens left (admissible)
+Status   : FOUND
+Nodes    : 166 expanded, 189 generated, 0 pruned (h = inf), max OPEN = 36
+Time     : 0.0002 s
+Cost     : 12   validation: OK
+Answer   : queen(1,1). queen(2,3). queen(3,5). queen(4,10). queen(5,8). queen(6,11). queen(7,2). queen(8,12). queen(9,7). queen(10,9). queen(11,4). queen(12,6).
+
+     1  2  3  4  5  6  7  8  9 10 11 12
+  1  Q  #  .  #  .  .  .  .  #  .  .  .
+  2  .  .  Q  .  #  .  .  .  #  .  .  .
+  3  .  .  .  .  Q  .  .  .  .  #  .  .
+  4  .  .  #  .  .  .  .  .  .  Q  .  .
+  5  .  #  .  .  .  .  .  Q  .  .  .  #
+  6  #  .  .  .  .  .  #  .  .  .  Q  .
+  7  .  Q  .  #  .  .  .  .  .  .  .  .
+  8  .  #  .  .  .  .  .  .  .  .  #  Q
+  9  .  #  .  #  .  #  Q  .  .  .  .  .
+ 10  .  .  .  #  .  .  .  .  Q  .  #  .
+ 11  #  #  .  Q  .  .  .  .  .  #  .  .
+ 12  .  #  #  #  #  Q  .  #  #  .  #  .

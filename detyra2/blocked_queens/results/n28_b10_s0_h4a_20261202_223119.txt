@@ -1,0 +1,5 @@
+Instance : n28_b10_s0  (N = 28, blocked squares = 78)
+Heuristic: h4a - proposed without tie-break (admissible)
+Status   : LIMIT_REACHED
+Nodes    : 50000 expanded, 117629 generated, 67447 pruned (h = inf), max OPEN = 205
+Time     : 1.6455 s

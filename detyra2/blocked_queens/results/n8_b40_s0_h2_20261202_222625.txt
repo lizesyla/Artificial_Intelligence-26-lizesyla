@@ -1,0 +1,16 @@
+Instance : n8_b40_s0  (N = 8, blocked squares = 26)
+Heuristic: h2 - attacked squares (not admissible)
+Status   : NO_SOLUTION
+Nodes    : 115 expanded, 114 generated, 0 pruned (h = inf), max OPEN = 33
+Time     : 0.0003 s
+The whole search space was explored: this board has NO solution.
+
+     1  2  3  4  5  6  7  8
+  1  .  .  #  .  .  .  #  .
+  2  #  #  .  .  .  #  .  .
+  3  #  .  #  #  .  .  #  .
+  4  .  #  #  .  .  .  #  #
+  5  #  .  #  .  .  #  #  #
+  6  .  .  .  .  .  .  #  .
+  7  #  #  #  .  .  #  .  .
+  8  #  #  #  .  .  .  .  .

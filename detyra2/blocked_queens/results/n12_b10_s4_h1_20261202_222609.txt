@@ -1,0 +1,21 @@
+Instance : n12_b10_s4  (N = 12, blocked squares = 14)
+Heuristic: h1 - queens left (admissible)
+Status   : FOUND
+Nodes    : 358 expanded, 384 generated, 0 pruned (h = inf), max OPEN = 38
+Time     : 0.0005 s
+Cost     : 12   validation: OK
+Answer   : queen(1,1). queen(2,3). queen(3,5). queen(4,11). queen(5,8). queen(6,10). queen(7,12). queen(8,4). queen(9,2). queen(10,7). queen(11,9). queen(12,6).
+
+     1  2  3  4  5  6  7  8  9 10 11 12
+  1  Q  .  .  .  .  #  .  .  .  .  .  .
+  2  .  .  Q  #  .  #  .  .  .  .  .  #
+  3  .  .  #  .  Q  .  .  .  .  .  .  .
+  4  .  .  .  #  .  .  .  .  .  .  Q  .
+  5  .  .  .  .  .  .  .  Q  #  .  .  .
+  6  #  .  .  .  .  .  .  .  .  Q  .  .
+  7  .  .  #  .  .  #  .  .  .  .  .  Q
+  8  .  .  .  Q  .  .  .  .  .  .  .  .
+  9  .  Q  .  .  .  #  #  .  .  .  .  .
+ 10  .  .  .  .  .  .  Q  .  .  .  .  .
+ 11  .  .  #  .  .  .  .  .  Q  .  .  .
+ 12  .  .  .  .  .  Q  .  .  #  .  .  .

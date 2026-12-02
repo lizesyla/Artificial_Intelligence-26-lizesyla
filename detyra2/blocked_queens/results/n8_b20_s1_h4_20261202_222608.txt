@@ -1,0 +1,17 @@
+Instance : n8_b20_s1  (N = 8, blocked squares = 13)
+Heuristic: h4 - proposed (FC + matching + tie-break) (admissible)
+Status   : FOUND
+Nodes    : 14 expanded, 29 generated, 5 pruned (h = inf), max OPEN = 13
+Time     : 0.0004 s
+Cost     : 8   validation: OK
+Answer   : queen(1,1). queen(2,6). queen(3,8). queen(4,3). queen(5,7). queen(6,4). queen(7,2). queen(8,5).
+
+     1  2  3  4  5  6  7  8
+  1  Q  .  .  .  #  .  .  #
+  2  .  .  .  .  .  Q  .  .
+  3  #  #  .  .  .  .  .  Q
+  4  .  .  Q  .  #  .  #  #
+  5  .  .  .  .  #  .  Q  .
+  6  .  #  .  Q  .  .  .  .
+  7  #  Q  .  #  .  .  #  .
+  8  .  .  .  #  Q  .  .  .
