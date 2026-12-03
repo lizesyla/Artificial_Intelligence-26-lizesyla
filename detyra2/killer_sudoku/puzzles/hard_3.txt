@@ -1,0 +1,40 @@
+# Killer Sudoku hard_3
+level: hard
+SHH HUU BWW
+SRA AAZ BBC
+SRR AcE GCC
+VVK EEE GGC
+KKK bMM MGG
+aaQ QXX MLT
+OOQ QFF FLT
+OID PPP FLL
+OID JJN NNY
+A 20
+B 17
+C 20
+D 6
+E 11
+F 17
+G 23
+H 12
+I 7
+J 10
+K 15
+L 16
+M 21
+N 15
+O 24
+P 16
+Q 25
+R 17
+S 11
+T 11
+U 14
+V 17
+W 11
+X 15
+Y 7
+Z 2
+a 10
+b 6
+c 9

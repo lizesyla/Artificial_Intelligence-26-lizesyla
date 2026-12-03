@@ -1,0 +1,42 @@
+# Killer Sudoku medium_3
+level: medium
+SHL LLU bKK
+HHH LUU bQK
+RMM MII IQF
+DTT BeZ YFF
+DAT BBZ YYd
+DAC CCZ XOO
+AAW VVX XOP
+cJW WGG NNP
+cJa aGG EEE
+A 21
+B 21
+C 18
+D 13
+E 18
+F 18
+G 17
+H 18
+I 18
+J 14
+K 11
+L 17
+M 11
+N 7
+O 18
+P 8
+Q 8
+R 7
+S 8
+T 11
+U 20
+V 16
+W 12
+X 11
+Y 17
+Z 8
+a 12
+b 13
+c 5
+d 3
+e 6

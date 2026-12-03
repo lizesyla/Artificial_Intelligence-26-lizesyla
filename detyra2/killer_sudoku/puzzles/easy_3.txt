@@ -1,0 +1,51 @@
+# Killer Sudoku easy_3
+level: easy
+OUK KMM ELL
+OUW QQD EEe
+NUW gZZ iJe
+BFW gZS GJJ
+BFj gaa GbI
+BFP naX hbI
+RkP TTX hAV
+Rlf TCc cAm
+RHH HCd dYm
+A 5
+B 11
+C 7
+D 5
+E 16
+F 18
+G 6
+H 10
+I 7
+J 15
+K 12
+L 11
+M 16
+N 5
+O 8
+P 3
+Q 3
+R 21
+S 3
+T 21
+U 16
+V 9
+W 20
+X 3
+Y 1
+Z 18
+a 19
+b 17
+c 10
+d 12
+e 9
+f 7
+g 11
+h 15
+i 2
+j 6
+k 6
+l 3
+m 12
+n 6

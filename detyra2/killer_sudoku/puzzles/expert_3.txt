@@ -1,0 +1,35 @@
+# Killer Sudoku expert_3
+level: expert
+RRF FFH HLL
+RII III HAA
+CCQ GWD HAA
+SCG GDD UUU
+SSG GPM MUK
+SNT TMM MKK
+SNT TTJ XXK
+NNB EEJ JOV
+NBB EEJ OOO
+A 26
+B 19
+C 13
+D 12
+E 21
+F 19
+G 27
+H 20
+I 26
+J 21
+K 12
+L 4
+M 25
+N 15
+O 26
+P 6
+Q 2
+R 16
+S 32
+T 24
+U 27
+V 4
+W 1
+X 7

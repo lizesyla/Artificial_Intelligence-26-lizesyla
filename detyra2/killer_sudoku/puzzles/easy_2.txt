@@ -1,0 +1,52 @@
+# Killer Sudoku easy_2
+level: easy
+OHk Fbb GKV
+OHk FFG GKK
+BHU fTT mmL
+EEU fiQ QhL
+Egc ciJ Jhe
+ZgM jja nRe
+ZNA AXo SSl
+dYY IXP Wll
+dDD IXP WCC
+A 13
+B 3
+C 6
+D 8
+E 16
+F 18
+G 19
+H 24
+I 6
+J 11
+K 14
+L 11
+M 8
+N 5
+O 7
+P 5
+Q 9
+R 5
+S 9
+T 10
+U 11
+V 5
+W 14
+X 23
+Y 9
+Z 9
+a 6
+b 4
+c 9
+d 12
+e 15
+f 12
+g 7
+h 11
+i 8
+j 6
+k 6
+l 16
+m 7
+n 1
+o 7

@@ -1,0 +1,33 @@
+# Killer Sudoku expert_2
+level: expert
+TTT DLL LLL
+SDD DDF FKK
+SUC BJJ FKK
+SCC BBJ FGG
+EEC BPP GGI
+EEC MPH GII
+VEM MHH HAI
+OOQ MRA AAN
+OOO RRR ANN
+A 20
+B 22
+C 31
+D 28
+E 19
+F 11
+G 25
+H 27
+I 16
+J 12
+K 23
+L 32
+M 22
+N 19
+O 28
+P 12
+Q 7
+R 18
+S 17
+T 10
+U 4
+V 2
