@@ -1,0 +1,11 @@
+Long run on hard (n = 2426): 25 min, 2 workers, 6 min per run.  Start score: -5,402,779
+14:53:21  sa/insert   seed 1           364 s  run score     -5,443,806   best     -5,444,459  -> new best, submission saved
+14:53:22  hc/insert   seed 2           364 s  run score     -5,408,748   best     -5,444,678  -> new best, submission saved
+14:59:23  ne/insert   seed 3           360 s  run score     -5,432,554   best     -5,447,033  -> new best, submission saved
+14:59:46  sa/rebuild  seed 4           384 s  run score     -5,470,745   best     -5,474,896  -> new best, submission saved
+15:05:27  sa/insert   seed 5           364 s  run score     -5,407,277   best     -5,474,896
+15:05:48  hc/insert   seed 6           360 s  run score     -5,402,396   best     -5,474,938  -> new best, submission saved
+15:11:29  ne/insert   seed 7           360 s  run score     -5,372,446   best     -5,474,938
+15:12:13  sa/rebuild  seed 8           384 s  run score     -4,945,432   best     -5,474,938
+15:12:18  sa/insert   seed 9            47 s  run score     -5,445,235   best     -5,475,006  -> new best, submission saved
+Finished.  Best score -5,475,006  (/home/claude/work/results/best_submission_hard.json)

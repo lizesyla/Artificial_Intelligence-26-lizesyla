@@ -1,0 +1,30 @@
+Instance : easy  (n = 1357 nodes, m = 2280 edges)
+Algorithm: ne   start: frontier   seed: 0   GRASP starts: 10
+Neuro-ev.: 581 generations, 6972 networks evaluated
+Search   : 30259 iterations, 14047 accepted, T0 = 142.9
+Time     : 60.0 s
+Width of the whole permutation (t = 0): start 18, best 17
+Curve hypervolume (normalised): start 0.9888 -> final 0.9866
+Archive  : 18 Pareto points, HV(all) = 0.9906
+Submission: 18 vectors, hypervolume = 1,824,139 (normalised 0.9906)
+SCORE (as on the ESA leaderboard, -hypervolume): -1,824,139
+
+    t   torso size   width
+    0         1357      17
+  710          647      16
+  756          601      15
+  796          561      14
+  891          466      13
+  932          425      12
+  950          407      11
+  969          388      10
+  987          370       9
+ 1015          342       8
+ 1031          326       7
+ 1043          314       6
+ 1052          305       5
+ 1070          287       4
+ 1093          264       3
+ 1313           44       2
+ 1346           11       1
+ 1356            1       0

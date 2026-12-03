@@ -1,0 +1,57 @@
+=== easy: n = 1357, m = 2280, local search budget = 3000 iterations ===
+method             seed  w(t=0)  curve HV       score     sec
+greedy/random         0     199    0.8647  -1,591,363     0.0
+greedy/random         1     116    0.9201  -1,693,908     0.0
+greedy/random         2     266    0.8240  -1,515,673     0.0
+greedy/degree         0     345    0.7864  -1,444,920     0.0
+greedy/degree         1     340    0.7893  -1,450,374     0.0
+greedy/degree         2     324    0.7978  -1,466,362     0.0
+greedy/mindeg         0      23    0.9832  -1,810,510     0.0
+greedy/mindeg         1      23    0.9832  -1,810,510     0.0
+greedy/mindeg         2      21    0.9847  -1,813,181     0.0
+greedy/frontier       0      17    0.9878  -1,819,037     0.0
+greedy/frontier       1      35    0.9786  -1,802,055     0.0
+greedy/frontier       2      26    0.9819  -1,808,187     0.0
+grasp/frontier        0      17    0.9878  -1,819,277     0.0
+grasp/frontier        1      23    0.9840  -1,812,683     0.0
+grasp/frontier        2      20    0.9860  -1,816,181     0.1
+hc/rebuild            0      17    0.9885  -1,820,396     9.4
+hc/rebuild            1      17    0.9883  -1,820,319     9.4
+hc/rebuild            2      17    0.9884  -1,820,269     9.5
+sa/rebuild            0      17    0.9883  -1,820,396     9.9
+sa/rebuild            1      17    0.9883  -1,820,100     9.7
+sa/rebuild            2      16    0.9887  -1,820,966     9.8
+sa/insert             0      17    0.9897  -1,822,481     2.4
+sa/insert             1      23    0.9850  -1,815,165     2.6
+sa/insert             2      20    0.9837  -1,818,418     2.5
+
+method               mean score   best score
+greedy/random        -1,600,315   -1,693,908
+greedy/degree        -1,453,885   -1,466,362
+greedy/mindeg        -1,811,400   -1,813,181
+greedy/frontier      -1,809,760   -1,819,037
+grasp/frontier       -1,816,047   -1,819,277
+hc/rebuild           -1,820,328   -1,820,396
+sa/rebuild           -1,820,487   -1,820,966
+sa/insert            -1,818,688   -1,822,481
+all runs combined                 -1,822,831
+best submission -> results/best_submission_easy.json (score -1,822,831, merged with the earlier file)
+    t   torso size   width
+    0         1357      16
+  842          515      15
+ 1047          310      14
+ 1060          297      13
+ 1062          295      12
+ 1085          272      11
+ 1091          266      10
+ 1104          253       9
+ 1114          243       8
+ 1115          242       7
+ 1220          137       6
+ 1277           80       5
+ 1291           66       4
+ 1295           62       3
+ 1307           50       2
+ 1352            5       1
+ 1356            1       0
+

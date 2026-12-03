@@ -1,0 +1,23 @@
+=== hard: n = 2426, m = 253895, 60 s per run ===
+method           seed   iters  w(t=0)         score
+sa/rebuild          0     171     499    -4,952,210
+sa/rebuild          1     179     499    -4,952,927
+sa/rebuild          2     173     499    -4,952,131
+hc/insert           0   24399     499    -5,329,643
+hc/insert           1   24763     499    -5,380,230
+hc/insert           2   24316     499    -5,355,857
+sa/insert           0   24377     499    -5,341,707
+sa/insert           1   24526     499    -5,392,026
+sa/insert           2   24678     499    -5,361,101
+ne+sa/insert        0   11074     499    -5,342,363
+ne+sa/insert        1   11076     499    -5,319,617
+ne+sa/insert        2   11165     499    -5,265,532
+
+method              mean score    best score
+sa/rebuild          -4,952,423    -4,952,927
+hc/insert           -5,355,243    -5,380,230
+sa/insert           -5,364,945    -5,392,026
+ne+sa/insert        -5,309,171    -5,342,363
+all runs                          -5,402,777
+best submission (merged with the earlier file): -5,402,779
+

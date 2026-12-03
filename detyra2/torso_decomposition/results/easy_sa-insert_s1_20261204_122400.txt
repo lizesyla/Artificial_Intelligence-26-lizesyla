@@ -1,0 +1,31 @@
+Instance : easy  (n = 1357 nodes, m = 2280 edges)
+Algorithm: sa   start: frontier   seed: 1   GRASP starts: 10   neighbourhood: insert
+Search   : 58391 iterations, 30150 accepted, T0 = 374.9
+Time     : 60.1 s
+Width of the whole permutation (t = 0): start 23, best 23
+Curve hypervolume (normalised): start 0.9840 -> final 0.9838
+Archive  : 24 Pareto points, HV(all) = 0.9856
+Submission: 20 vectors, hypervolume = 1,814,988 (normalised 0.9856)
+SCORE (as on the ESA leaderboard, -hypervolume): -1,814,988
+
+    t   torso size   width
+    0         1357      23
+  594          763      22
+  823          534      21
+  943          414      20
+ 1100          257      18
+ 1106          251      17
+ 1122          235      16
+ 1153          204      15
+ 1164          193      13
+ 1176          181      11
+ 1181          176      10
+ 1189          168       9
+ 1195          162       8
+ 1218          139       7
+ 1227          130       6
+ 1240          117       5
+ 1256          101       4
+ 1285           72       3
+ 1343           14       2
+ 1349            8       1

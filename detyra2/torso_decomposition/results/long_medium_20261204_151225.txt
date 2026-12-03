@@ -1,0 +1,5 @@
+Long run on medium (n = 1399): 12 min, 1 workers, 4 min per run.  Start score: -1,730,930
+15:16:26  sa/insert   seed 1           240 s  run score     -1,720,337   best     -1,730,930
+15:20:27  hc/insert   seed 2           240 s  run score     -1,715,980   best     -1,730,930
+15:24:25  ne/insert   seed 3           238 s  run score     -1,718,124   best     -1,730,997  -> new best, submission saved
+Finished.  Best score -1,730,997  (/home/claude/work/results/best_submission_medium.json)

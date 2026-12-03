@@ -248,6 +248,19 @@ def curve_area(w: Sequence[int]) -> int:
     return sum(n - v for v in w if v < n)
 
 
+def search_value(out: Sequence[int], w: Optional[Sequence[int]] = None) -> int:
+    """Objective of the local search (to maximise).
+    Feasible permutation (every step <= 500): the curve hypervolume.
+    Infeasible one (some step > 500): officially it is width 501 for every t,
+    a flat curve; we subtract how far the steps go over 500, so that the
+    search is pulled back to feasibility instead of wandering on the plateau."""
+    n = len(out)
+    excess = sum(o - (WIDTH_CAP - 1) for o in out if o >= WIDTH_CAP)
+    if excess:
+        return max(0, n - WIDTH_CAP) * n - excess
+    return curve_area(w if w is not None else width_curve(out))
+
+
 def hypervolume(points: Sequence[Tuple[int, int]], n: int) -> int:
     """Exact 2-D hypervolume of (t, width) points, both minimised, against
     the official reference point (n, n)."""
@@ -313,6 +326,25 @@ class Archive:
 
     def area(self) -> int:
         return hypervolume(self.pareto(), self.n)
+
+    def add_point(self, t: int, w: int, perm: Sequence[int]) -> bool:
+        if w < self.best[t]:
+            self.best[t] = w
+            self.perm[t] = tuple(perm)
+            return True
+        return False
+
+    def add_submission(self, g: Graph, path: str) -> None:
+        """Adds the whole width curve of every vector of a submission file."""
+        with open(path, encoding="utf-8") as f:
+            vectors = json.load(f)[0]["decisionVector"]
+        for x in vectors:
+            perm = x[:g.n]
+            self.add(perm, width_curve(out_degrees(g, perm)))
+
+    def score(self) -> int:
+        """Official score of the best 20 points of the archive."""
+        return official_score(hypervolume(select_points(self.pareto(), self.n), self.n))
 
 
 def select_points(pareto: List[Tuple[int, int]], n: int, k: int = MAX_VECTORS
@@ -494,7 +526,7 @@ STARTS = {"random": start_random, "degree": start_degree, "mindeg": start_min_de
 @dataclass
 class Config:
     instance: str = "easy"
-    algorithm: str = "sa"           # greedy | grasp | hc | sa
+    algorithm: str = "sa"           # greedy | grasp | hc | sa | ne
     start: str = "frontier"         # construction used by greedy / grasp / the start of hc, sa
     neighbourhood: str = "rebuild"  # rebuild (ruin & recreate) | insert (small moves)
     iters: int = 3000
@@ -521,6 +553,8 @@ class Result:
     seconds: float = 0.0
     t_start: float = 0.0
     history: List[Tuple[int, int, int]] = field(default_factory=list)
+    ne_generations: int = 0
+    ne_evaluations: int = 0
 
 
 class Move:
@@ -561,15 +595,102 @@ def suffix_argmax(out: Sequence[int]) -> List[int]:
     return arg
 
 
+class PositionAdjacency:
+    """Incremental evaluation for the small moves.
+
+    A[i] is the bitset of the POSITIONS of all neighbours of the vertex at
+    position i.  An insert move only renumbers the positions inside the window
+    [min(i,j), max(i,j)], so every mask is updated with a few shifts instead of
+    being rebuilt from the edge list (which costs O(m): 254 000 edges in hard).
+    A swap only touches the masks of the neighbours of the two vertices."""
+
+    def __init__(self, g: Graph, perm: Sequence[int]):
+        n = g.n
+        self.perm = list(perm)
+        pos = [0] * n
+        for i, v in enumerate(self.perm):
+            pos[v] = i
+        A = [0] * n
+        for i, v in enumerate(self.perm):
+            m = 0
+            for w in g.adj[v]:
+                m |= 1 << pos[w]
+            A[i] = m
+        self.A = A
+
+    def out_degrees(self) -> List[int]:
+        """Same elimination game as out_degrees(), starting from A."""
+        A = self.A
+        n = len(A)
+        hi = [(A[i] >> (i + 1)) << (i + 1) for i in range(n)]
+        out = [0] * n
+        for i in range(n):
+            h = hi[i]
+            if h:
+                d = popcount(h)
+                out[i] = d
+                if d > 1:
+                    low = h & -h
+                    m = low.bit_length() - 1
+                    hi[m] |= h ^ low
+        return out
+
+    def insert(self, i: int, j: int) -> None:
+        """The vertex at position i moves to position j."""
+        if i == j:
+            return
+        A = self.A
+        if i > j:                                   # earlier: [j, i-1] -> +1, i -> j
+            lo_mask = (1 << j) - 1
+            win = (1 << (i - j + 1)) - 1
+            mid = (1 << (i - j)) - 1
+            for k in range(len(A)):
+                x = A[k]
+                if (x >> j) & win:
+                    A[k] = ((x & lo_mask) | ((x >> (i + 1)) << (i + 1))
+                            | (((x >> j) & mid) << (j + 1)) | (((x >> i) & 1) << j))
+        else:                                       # later: [i+1, j] -> -1, i -> j
+            lo_mask = (1 << i) - 1
+            win = (1 << (j - i + 1)) - 1
+            mid = (1 << (j - i)) - 1
+            for k in range(len(A)):
+                x = A[k]
+                if (x >> i) & win:
+                    A[k] = ((x & lo_mask) | ((x >> (j + 1)) << (j + 1))
+                            | (((x >> (i + 1)) & mid) << i) | (((x >> i) & 1) << j))
+        A.insert(j, A.pop(i))
+        self.perm.insert(j, self.perm.pop(i))
+
+    def swap(self, i: int, j: int) -> None:
+        if i == j:
+            return
+        A = self.A
+        bi, bj = 1 << i, 1 << j
+        affected = A[i] | A[j]
+        while affected:
+            low = affected & -affected
+            affected ^= low
+            k = low.bit_length() - 1
+            x = A[k]
+            if bool(x & bi) != bool(x & bj):
+                A[k] = x ^ bi ^ bj
+        A[i], A[j] = A[j], A[i]
+        self.perm[i], self.perm[j] = self.perm[j], self.perm[i]
+
+
 def propose_small(n: int, arg: Sequence[int], rng: random.Random, window: int):
-    """Small neighbourhood ("insert"): 40 % bottleneck moves - for a random
-    threshold c, the vertex that sets the torso width is moved before c (out
-    of the torso) or further right; 35 % insert moves; 25 % swaps."""
+    """Small neighbourhood ("insert"): 50 % bottleneck moves - for a random
+    threshold c, the vertex that sets the torso width is moved out of the
+    torso: ANYWHERE before c (45 %), just before c (35 %), or a little further
+    right (20 %); 30 % insert moves near the vertex; 20 % swaps."""
     r = rng.random()
-    if r < 0.4:
+    if r < 0.5:
         c = rng.randrange(1, n)
         p = arg[c]
-        if rng.random() < 0.7:
+        q = rng.random()
+        if q < 0.45:
+            j = rng.randrange(0, c)
+        elif q < 0.8:
             j = rng.randrange(max(0, c - window), c)
         else:
             j = rng.randrange(p, min(n, p + window))
@@ -578,7 +699,7 @@ def propose_small(n: int, arg: Sequence[int], rng: random.Random, window: int):
     j = min(n - 1, max(0, i + rng.randint(-window, window)))
     if i == j:
         j = (i + 1) % n
-    return Move(i, j) if r < 0.75 else Swap(i, j)
+    return Move(i, j) if r < 0.8 else Swap(i, j)
 
 
 def neighbour_rebuild(g: Graph, perm: List[int], rng: random.Random, rcl: int) -> List[int]:
@@ -605,6 +726,139 @@ def grasp(g: Graph, cfg: Config, rng: random.Random, archive: Archive) -> List[i
     return best_perm
 
 
+# --------------------------------------------------------------------------
+# Neuro-evolution: a small graph network ranks the vertices, ES evolves it
+# --------------------------------------------------------------------------
+def core_numbers(g: Graph) -> List[int]:
+    """k-core number of every vertex (bucket algorithm, O(m))."""
+    n = g.n
+    deg = [len(a) for a in g.adj]
+    md = max(deg) if n else 0
+    bins = [[] for _ in range(md + 1)]
+    for v in range(n):
+        bins[deg[v]].append(v)
+    core = [0] * n
+    done = [False] * n
+    cur = 0
+    for d in range(md + 1):
+        stack = bins[d]
+        while stack:
+            v = stack.pop()
+            if done[v] or deg[v] != d:
+                continue
+            done[v] = True
+            cur = max(cur, d)
+            core[v] = cur
+            for w in g.adj[v]:
+                if not done[w] and deg[w] > d:
+                    deg[w] -= 1
+                    bins[deg[w]].append(w)
+                    if deg[w] < d:
+                        stack.append(w)
+    return core
+
+
+class VertexRanker:
+    """score(v) = base_rank(v) + sum_h out_h * tanh(x_v . W_h + mean_{u~v} x_u . U_h + b_h)
+
+    x_v are 5 standardised features of the vertex (degree, core number, rank
+    and out-degree in the base order, mean neighbour degree); the second term
+    passes information along the EDGES (mean over the neighbours).  The
+    permutation is the vertices sorted by score.  With all weights 0 the
+    ranker returns exactly the base order (the best GRASP construction)."""
+
+    H = 6
+
+    def __init__(self, g: Graph, base: Sequence[int]):
+        n = g.n
+        self.n = n
+        pos = [0] * n
+        for i, v in enumerate(base):
+            pos[v] = i
+        out = out_degrees(g, base)
+        core = core_numbers(g)
+        deg = [len(a) for a in g.adj]
+        raw = []
+        for v in range(n):
+            nd = sum(deg[u] for u in g.adj[v]) / max(1, deg[v])
+            raw.append([math.log1p(deg[v]), core[v], pos[v] / n, out[pos[v]], math.log1p(nd)])
+        F = len(raw[0])
+        for f in range(F):                       # standardise every feature
+            col = [r[f] for r in raw]
+            mu = sum(col) / n
+            sd = math.sqrt(sum((c - mu) ** 2 for c in col) / n) or 1.0
+            for r in raw:
+                r[f] = (r[f] - mu) / sd
+        self.X = raw
+        self.M = [[sum(raw[u][f] for u in g.adj[v]) / max(1, deg[v]) for f in range(F)]
+                  for v in range(n)]             # mean over the neighbours (edges)
+        self.base = [pos[v] / n for v in range(n)]
+        self.F = F
+        self.size = 2 * F * self.H + 2 * self.H  # W, U, b, out
+
+    def order(self, theta: Sequence[float]) -> List[int]:
+        F, H = self.F, self.H
+        W = theta[:F * H]
+        U = theta[F * H:2 * F * H]
+        b = theta[2 * F * H:2 * F * H + H]
+        o = theta[2 * F * H + H:]
+        score = []
+        for v in range(self.n):
+            x, m = self.X[v], self.M[v]
+            s = self.base[v]
+            for h in range(H):
+                z = b[h]
+                for f in range(F):
+                    z += x[f] * W[f * H + h] + m[f] * U[f * H + h]
+                s += o[h] * math.tanh(z)
+            score.append((s, v))
+        score.sort()
+        return [v for _, v in score]
+
+
+def neuro_evolution(g: Graph, base: Sequence[int], rng: random.Random, archive: Archive,
+                    seconds: float, pairs: int = 6, sigma: float = 0.05,
+                    lr: float = 0.03) -> Tuple[List[int], int, int]:
+    """Evolution strategy with antithetic sampling and rank-based fitness:
+    theta <- theta + lr / (pairs * sigma) * sum_k (r(theta + sigma e_k) - r(theta - sigma e_k)) e_k
+    Fitness = curve hypervolume of the permutation the ranker produces.
+    Returns (best permutation, generations, evaluations)."""
+    net = VertexRanker(g, base)
+    theta = [0.0] * net.size
+    best_perm = list(net.order(theta))
+    out = out_degrees(g, best_perm)
+    w = width_curve(out)
+    archive.add(best_perm, w)
+    best = search_value(out, w)
+    t0 = time.perf_counter()
+    gens = evals = 0
+    while time.perf_counter() - t0 < seconds:
+        eps = [[rng.gauss(0, 1) for _ in range(net.size)] for _ in range(pairs)]
+        fits = []
+        for e in eps:
+            for sign in (1, -1):
+                th = [t + sign * sigma * x for t, x in zip(theta, e)]
+                perm = net.order(th)
+                out = out_degrees(g, perm)
+                w = width_curve(out)
+                archive.add(perm, w)
+                f = search_value(out, w)
+                evals += 1
+                fits.append(f)
+                if f > best:
+                    best, best_perm = f, perm
+        order = sorted(range(len(fits)), key=fits.__getitem__)
+        rank = [0.0] * len(fits)
+        for r, k in enumerate(order):            # centred ranks in [-0.5, 0.5]
+            rank[k] = r / (len(fits) - 1) - 0.5 if len(fits) > 1 else 0.0
+        for k, e in enumerate(eps):
+            diff = rank[2 * k] - rank[2 * k + 1]
+            for i in range(net.size):
+                theta[i] += lr / (pairs * sigma) * diff * e[i]
+        gens += 1
+    return best_perm, gens, evals
+
+
 def local_search(g: Graph, cfg: Config, rng: random.Random, perm: List[int],
                  archive: Archive, log=None) -> Result:
     """Hill Climbing (hc) or Simulated Annealing (sa) on permutations.
@@ -614,33 +868,54 @@ def local_search(g: Graph, cfg: Config, rng: random.Random, perm: List[int],
     out = out_degrees(g, perm)
     w = width_curve(out)
     arg = suffix_argmax(out)
-    cur = curve_area(w)
+    cur = search_value(out, w)
     archive.add(perm, w)
-    res = Result(cfg, g, archive, cur, w, w)
-    sa = cfg.algorithm == "sa"
+    res = Result(cfg, g, archive, curve_area(w), w, w)
+    sa = cfg.algorithm in ("sa", "ne")
     rebuild = cfg.neighbourhood == "rebuild"
+    state = None if rebuild else PositionAdjacency(g, perm)
+    if state is not None:
+        perm = state.perm
+
+    def apply_move(mv):
+        if isinstance(mv, Move):
+            state.insert(mv.i, mv.j)
+        else:
+            state.swap(mv.i, mv.j)
+
+    def undo_move(mv):
+        if isinstance(mv, Move):
+            state.insert(mv.j, mv.i)
+        else:
+            state.swap(mv.i, mv.j)
 
     def neighbour():
-        """returns (new_perm, undo_move): in-place for small moves."""
+        """returns (new_perm, move): small moves change the state in place."""
         if rebuild:
             return neighbour_rebuild(g, perm, rng, cfg.rcl), None
         mv = propose_small(n, arg, rng, cfg.window)
-        mv.apply(perm)
-        return perm, mv
+        apply_move(mv)
+        return state.perm, mv
 
-    # SA start temperature: average worsening of 30 random neighbours is
+    def evaluate(cand):
+        return state.out_degrees() if state is not None else out_degrees(g, cand)
+
+    # SA start temperature: the median worsening of 30 random neighbours is
     # accepted with probability p_start.
     T0 = 0.0
     if sa:
         worse = []
-        for _ in range(30):
+        for _ in range(60):
             cand, mv = neighbour()
-            d = curve_area(width_curve(out_degrees(g, cand))) - cur
+            o = evaluate(cand)
+            d = search_value(o) - cur
             if mv:
-                mv.undo(perm)
-            if d < 0:
+                undo_move(mv)
+            if d < 0 and max(o) < WIDTH_CAP:    # moves that break the cap do not count
                 worse.append(-d)
-        T0 = (sum(worse) / len(worse)) / math.log(1 / cfg.p_start) if worse else 1.0
+        # median, not mean: a few moves that break the 500 cap would dominate the mean
+        worse.sort()
+        T0 = worse[len(worse) // 2] / math.log(1 / cfg.p_start) if worse else 1.0
     res.t_start = T0
     T_end = T0 * cfg.t_end_ratio
 
@@ -654,9 +929,9 @@ def local_search(g: Graph, cfg: Config, rng: random.Random, perm: List[int],
             break
         it += 1
         cand, mv = neighbour()
-        new_out = out_degrees(g, cand)
+        new_out = evaluate(cand)
         new_w = width_curve(new_out)
-        new = curve_area(new_w)
+        new = search_value(new_out, new_w)
         archive.add(cand, new_w)
         d = new - cur
         if d >= 0:
@@ -674,7 +949,7 @@ def local_search(g: Graph, cfg: Config, rng: random.Random, perm: List[int],
                 arg = suffix_argmax(out)
             res.accepted += 1
         elif mv:
-            mv.undo(perm)
+            undo_move(mv)
         if cfg.report_every and it % cfg.report_every == 0:
             hv20 = hypervolume(select_points(archive.pareto(), n), n)
             res.history.append((it, cur, hv20))
@@ -687,11 +962,28 @@ def local_search(g: Graph, cfg: Config, rng: random.Random, perm: List[int],
     return res
 
 
-def solve(cfg: Config, g: Optional[Graph] = None, log=None) -> Result:
+def solve(cfg: Config, g: Optional[Graph] = None, log=None,
+          start_perm: Optional[Sequence[int]] = None) -> Result:
     g = g or load_graph(cfg.instance)
     rng = random.Random(cfg.seed)
     t0 = time.perf_counter()
     archive = Archive(g.n)
+    if start_perm is not None and cfg.algorithm in ("hc", "sa"):
+        res = local_search(g, cfg, rng, list(start_perm), archive, log)
+        res.seconds = time.perf_counter() - t0
+        return res
+    if cfg.algorithm == "ne":
+        # GRASP -> neuro-evolution (half of the budget) -> SA with small moves
+        budget = cfg.time_limit or 60.0
+        base = list(start_perm) if start_perm is not None else grasp(g, cfg, rng, archive)
+        best, gens, evals = neuro_evolution(g, base, rng, archive, budget / 2)
+        sa_cfg = Config(**{**cfg.__dict__, "algorithm": "sa", "neighbourhood": "insert",
+                           "iters": 0, "time_limit": max(1.0, budget - (time.perf_counter() - t0))})
+        res = local_search(g, sa_cfg, rng, best, archive, log)
+        res.cfg = cfg
+        res.ne_generations, res.ne_evaluations = gens, evals
+        res.seconds = time.perf_counter() - t0
+        return res
     if cfg.algorithm == "greedy":
         perm = STARTS[cfg.start](g, rng)
         w = width_curve(out_degrees(g, perm))
@@ -714,6 +1006,8 @@ def solve(cfg: Config, g: Optional[Graph] = None, log=None) -> Result:
 def method_name(cfg: Config) -> str:
     if cfg.algorithm in ("hc", "sa"):
         return f"{cfg.algorithm}/{cfg.neighbourhood}"
+    if cfg.algorithm == "ne":
+        return "ne+sa/insert"
     return f"{cfg.algorithm}/{cfg.start}"
 
 
@@ -724,14 +1018,16 @@ def print_run(res: Result) -> List[List[int]]:
     hv20 = hypervolume(pts, g.n)
     print(f"Instance : {g.name}  (n = {g.n} nodes, m = {g.m} edges)")
     line = f"Algorithm: {cfg.algorithm}   start: {cfg.start}   seed: {cfg.seed}"
-    if cfg.algorithm in ("grasp", "hc", "sa"):
+    if cfg.algorithm in ("grasp", "hc", "sa", "ne"):
         line += f"   GRASP starts: {cfg.starts}"
     if cfg.algorithm in ("hc", "sa"):
         line += f"   neighbourhood: {cfg.neighbourhood}"
     print(line)
-    if cfg.algorithm in ("hc", "sa"):
+    if cfg.algorithm == "ne":
+        print(f"Neuro-ev.: {res.ne_generations} generations, {res.ne_evaluations} networks evaluated")
+    if cfg.algorithm in ("hc", "sa", "ne"):
         print(f"Search   : {res.iterations} iterations, {res.accepted} accepted"
-              + (f", T0 = {res.t_start:.1f}" if cfg.algorithm == "sa" else ""))
+              + (f", T0 = {res.t_start:.1f}" if cfg.algorithm in ("sa", "ne") else ""))
     print(f"Time     : {res.seconds:.1f} s")
     print(f"Width of the whole permutation (t = 0): start {res.start_curve[0]}, "
           f"best {min(arch.best[0], WIDTH_CAP)}")
@@ -765,7 +1061,8 @@ def save_run(text: str, res: Result, vectors: List[List[int]], submission: bool 
     row = {
         "timestamp": stamp, "instance": cfg.instance, "n": g.n, "m": g.m,
         "algorithm": cfg.algorithm, "start": cfg.start,
-        "neighbourhood": cfg.neighbourhood if cfg.algorithm in ("hc", "sa") else "",
+        "neighbourhood": cfg.neighbourhood if cfg.algorithm in ("hc", "sa") else
+        ("insert" if cfg.algorithm == "ne" else ""),
         "seed": cfg.seed, "iters": res.iterations, "seconds": f"{res.seconds:.1f}",
         "width_t0_start": res.start_curve[0], "width_t0_best": min(arch.best[0], WIDTH_CAP),
         "curve_hv_start": f"{normalised(res.start_area, g.n):.4f}",
@@ -858,8 +1155,13 @@ def experiment(save: bool, instances=("easy", "medium", "hard"), seeds=(0, 1, 2)
         if save:
             os.makedirs(RESULTS_DIR, exist_ok=True)
             path = os.path.join(RESULTS_DIR, f"best_submission_{inst}.json")
+            if os.path.exists(path):                 # never lose an earlier, better front
+                combined.add_submission(g, path)
+                vectors = submission_vectors(combined)
+                pts = [(x[-1], combined.best[x[-1]]) for x in vectors]
             write_submission(vectors, inst, path)
-            out(f"best submission -> results/best_submission_{inst}.json")
+            out(f"best submission -> results/best_submission_{inst}.json "
+                f"(score {combined.score():,}, merged with the earlier file)")
         out("    t   torso size   width")
         for t, wd in sorted(pts):
             out(f"{t:>5}   {g.n - t:>10}   {wd:>5}")
@@ -870,6 +1172,143 @@ def experiment(save: bool, instances=("easy", "medium", "hard"), seeds=(0, 1, 2)
                       encoding="utf-8") as f:
                 f.write("\n".join(lines) + "\n")
             lines.clear()
+
+
+def experiment_timed(save: bool, instances=("easy", "medium", "hard"), seconds: float = 60,
+                     seeds=(0, 1, 2)) -> None:
+    """Equal TIME for every method (the fair comparison once the evaluation
+    speeds differ): sa/rebuild, hc/insert, sa/insert and ne (+ sa/insert)."""
+    methods = [("sa", "rebuild"), ("hc", "insert"), ("sa", "insert"), ("ne", "insert")]
+    lines: List[str] = []
+
+    def out(s=""):
+        print(s, flush=True)
+        lines.append(s)
+
+    for inst in instances:
+        g = load_graph(inst)
+        out(f"=== {inst}: n = {g.n}, m = {g.m}, {seconds:.0f} s per run ===")
+        out(f"{'method':<16}{'seed':>5}{'iters':>8}{'w(t=0)':>8}{'score':>14}")
+        combined = Archive(g.n)
+        summary: Dict[str, List[int]] = {}
+        for alg, nbh in methods:
+            for sd in seeds:
+                cfg = Config(inst, alg, "frontier", nbh, iters=0, time_limit=seconds, seed=sd)
+                r = solve(cfg, g)
+                combined.merge(r.archive)
+                score = r.archive.score()
+                name = method_name(cfg)
+                summary.setdefault(name, []).append(score)
+                out(f"{name:<16}{sd:>5}{r.iterations:>8}{min(r.archive.best[0], WIDTH_CAP):>8}{score:>14,}")
+                if save:
+                    buf = io.StringIO()
+                    with redirect_stdout(buf):
+                        vectors = print_run(r)
+                    save_run(buf.getvalue(), r, vectors, submission=False)
+        out("")
+        out(f"{'method':<16}{'mean score':>14}{'best score':>14}")
+        for name, vals in summary.items():
+            out(f"{name:<16}{round(sum(vals) / len(vals)):>14,}{min(vals):>14,}")
+        out(f"{'all runs':<16}{'':>14}{combined.score():>14,}")
+        if save:
+            path = os.path.join(RESULTS_DIR, f"best_submission_{inst}.json")
+            if os.path.exists(path):
+                combined.add_submission(g, path)
+            write_submission(submission_vectors(combined), inst, path)
+            out(f"best submission (merged with the earlier file): {combined.score():,}")
+        out()
+        if save:
+            stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            with open(os.path.join(RESULTS_DIR, f"experiment_timed_{inst}_{stamp}.txt"), "w",
+                      encoding="utf-8") as f:
+                f.write("\n".join(lines) + "\n")
+            lines.clear()
+
+
+# --------------------------------------------------------------------------
+# Long runs (hours, several CPU cores): laptop or Kaggle
+# --------------------------------------------------------------------------
+_GRAPHS: Dict[str, Graph] = {}
+
+LONG_PLAN = [("sa", "insert"), ("hc", "insert"), ("ne", "insert"), ("sa", "rebuild")]
+
+
+def _long_task(args):
+    instance, alg, nbh, seed, seconds, start = args
+    if instance not in _GRAPHS:
+        _GRAPHS[instance] = load_graph(instance)
+    g = _GRAPHS[instance]
+    cfg = Config(instance, alg, "frontier", nbh, iters=0, time_limit=seconds, seed=seed)
+    res = solve(cfg, g, start_perm=start)
+    arch = res.archive
+    entries = [(t, w, list(arch.perm[t])) for t, w in arch.pareto()]
+    return alg, nbh, seed, entries, arch.score(), res.seconds
+
+
+def long_run(instance: str, minutes: float, workers: int, run_minutes: float,
+             out_path: Optional[str] = None, seed: int = 0) -> int:
+    """Runs many searches of `run_minutes` each, `workers` at a time, until
+    `minutes` have passed.  The methods take turns (LONG_PLAN); half of the
+    hc / sa runs start from a permutation of the best front found so far.
+    All fronts are merged, and the submission file is rewritten every time
+    the official score improves - nothing is lost if the run is stopped."""
+    import multiprocessing as mp
+    g = load_graph(instance)
+    out_path = out_path or os.path.join(RESULTS_DIR, f"best_submission_{os.path.basename(instance).split('.')[0]}.json")
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    arch = Archive(g.n)
+    if os.path.exists(out_path):
+        arch.add_submission(g, out_path)
+    best = arch.score() if arch.pareto() else 0
+    rng = random.Random(seed)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    log_path = os.path.join(RESULTS_DIR, f"long_{os.path.basename(instance).split('.')[0]}_{stamp}.txt")
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+
+    def log(line):
+        print(line, flush=True)
+        with open(log_path, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+
+    log(f"Long run on {instance} (n = {g.n}): {minutes:.0f} min, {workers} workers, "
+        f"{run_minutes:.0f} min per run.  Start score: {best:,}")
+    deadline = time.time() + minutes * 60
+    k = 0
+
+    def make_task():
+        nonlocal k
+        alg, nbh = LONG_PLAN[k % len(LONG_PLAN)]
+        start = None
+        pts = arch.pareto()
+        if pts and alg in ("hc", "sa") and rng.random() < 0.5:
+            start = list(arch.perm[rng.choice(pts)[0]])
+        secs = max(10.0, min(run_minutes * 60, deadline - time.time()))
+        k += 1
+        return (instance, alg, nbh, seed * 100_000 + k, secs, start)
+
+    with mp.Pool(workers) as pool:
+        active = []
+        while True:
+            while len(active) < workers and time.time() < deadline - 10:
+                active.append(pool.apply_async(_long_task, (make_task(),)))
+            if not active:
+                break
+            time.sleep(1)
+            for r in [x for x in active if x.ready()]:
+                active.remove(r)
+                alg, nbh, sd, entries, run_score, secs = r.get()
+                for t, w, perm in entries:
+                    arch.add_point(t, w, perm)
+                new = arch.score()
+                mark = ""
+                if new < best:
+                    best = new
+                    write_submission(submission_vectors(arch), os.path.basename(instance).split('.')[0], out_path)
+                    mark = "  -> new best, submission saved"
+                log(f"{datetime.now():%H:%M:%S}  {alg}/{nbh:<8} seed {sd:<8} {secs:6.0f} s  "
+                    f"run score {run_score:>14,}   best {best:>14,}{mark}")
+    log(f"Finished.  Best score {best:,}  ({out_path})")
+    return best
 
 
 # --------------------------------------------------------------------------
@@ -1009,6 +1448,43 @@ class TestSearch(unittest.TestCase):
                 # the archive is at least as good as the final permutation
                 self.assertGreaterEqual(res.archive.area(), curve_area(res.final_curve))
 
+    def test_incremental_evaluation(self):
+        rng = random.Random(10)
+        for _ in range(20):
+            g = random_connected_graph(rng.randint(3, 40), rng.randint(0, 80), rng)
+            st = PositionAdjacency(g, start_random(g, rng))
+            for _ in range(40):
+                i, j = rng.randrange(g.n), rng.randrange(g.n)
+                (st.insert if rng.random() < 0.6 else st.swap)(i, j)
+                self.assertEqual(st.A, PositionAdjacency(g, st.perm).A)
+                self.assertEqual(st.out_degrees(), out_degrees(g, st.perm))
+
+    def test_search_value(self):
+        self.assertEqual(search_value([2, 1, 0]), curve_area([2, 1, 0]))
+        big = [0] * 600
+        big[0] = 520                                  # infeasible: worse than any feasible curve
+        self.assertLess(search_value(big), search_value([0] * 600))
+        big2 = list(big)
+        big2[1] = 530
+        self.assertLess(search_value(big2), search_value(big))   # more excess is worse
+
+    def test_core_numbers(self):
+        g = graph_from_edges(list(combinations(range(5), 2)) + [(4, 5), (5, 6)])
+        self.assertEqual(core_numbers(g), [4, 4, 4, 4, 4, 1, 1])
+
+    def test_ranker_zero_weights_is_base_order(self):
+        base = start_frontier(self.g, random.Random(2))
+        net = VertexRanker(self.g, base)
+        self.assertEqual(net.order([0.0] * net.size), base)
+
+    def test_neuro_evolution_run(self):
+        cfg = Config("test", "ne", time_limit=2.0, seed=4, starts=2)
+        res = solve(cfg, self.g)
+        self.assertGreater(res.ne_evaluations, 0)
+        for x in submission_vectors(res.archive):
+            t, w = fitness(self.g, x)
+            self.assertEqual(w, res.archive.best[t])
+
     def test_grasp_not_worse_than_greedy(self):
         a = solve(Config("test", "greedy", "frontier", seed=3), self.g)
         b = solve(Config("test", "grasp", "frontier", seed=3, starts=5), self.g)
@@ -1040,7 +1516,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Torso Decompositions with metaheuristics (local search)")
     ap.add_argument("instance", nargs="?", default="easy",
                     help="easy | medium | hard | path to an edge list (default easy)")
-    ap.add_argument("--algorithm", "-a", choices=["greedy", "grasp", "hc", "sa"], default="sa")
+    ap.add_argument("--algorithm", "-a", choices=["greedy", "grasp", "hc", "sa", "ne"], default="sa",
+                    help="ne = GRASP -> neuro-evolution -> SA (needs --time, default 60 s)")
     ap.add_argument("--start", choices=list(STARTS), default="frontier",
                     help="construction for greedy / grasp (default frontier)")
     ap.add_argument("--neighbourhood", "-n", choices=["rebuild", "insert"], default="rebuild")
@@ -1055,6 +1532,16 @@ def main(argv=None) -> int:
     ap.add_argument("--experiment", nargs="*", metavar="INSTANCE",
                     help="run the experiments of report.md (all instances if none given)")
     ap.add_argument("--verify", metavar="JSON", help="check and score a submission file")
+    ap.add_argument("--experiment-timed", nargs="*", metavar="INSTANCE",
+                    help="every method with the same time (--seconds per run)")
+    ap.add_argument("--seconds", type=float, default=60, help="seconds per run in --experiment-timed")
+    ap.add_argument("--long", type=float, metavar="MINUTES",
+                    help="long run: many searches in parallel, best submission kept up to date")
+    ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2)),
+                    help="parallel searches in --long (default: number of CPU cores)")
+    ap.add_argument("--run-minutes", type=float, default=10, help="length of one search in --long")
+    ap.add_argument("--out", metavar="JSON", help="submission file of --long "
+                    "(default results/best_submission_<instance>.json)")
     ap.add_argument("--test", action="store_true")
     a = ap.parse_args(argv)
 
@@ -1063,6 +1550,12 @@ def main(argv=None) -> int:
         return 0 if r.result.wasSuccessful() else 1
     if a.experiment is not None:
         experiment(a.save, tuple(a.experiment) or ("easy", "medium", "hard"))
+        return 0
+    if a.experiment_timed is not None:
+        experiment_timed(a.save, tuple(a.experiment_timed) or ("easy", "medium", "hard"), a.seconds)
+        return 0
+    if a.long:
+        long_run(a.instance, a.long, a.workers, a.run_minutes, a.out, a.seed)
         return 0
     g = load_graph(a.instance)
     if a.verify:
@@ -1074,6 +1567,8 @@ def main(argv=None) -> int:
         print(f"SCORE (as on the ESA leaderboard): {official_score(hv):,}")
         return 0
     iters = a.iters
+    if a.algorithm == "ne" and not a.time:
+        a.time = 60.0
     if iters is None:
         iters = 0 if a.time else default_iters(g, a.instance)
     cfg = Config(a.instance, a.algorithm, a.start, a.neighbourhood, iters=iters,

@@ -1,0 +1,5 @@
+Long run on easy (n = 1357): 12 min, 1 workers, 4 min per run.  Start score: -1,825,984
+15:16:26  sa/insert   seed 700001      240 s  run score     -1,820,645   best     -1,825,984
+15:20:26  hc/insert   seed 700002      240 s  run score     -1,825,760   best     -1,827,072  -> new best, submission saved
+15:24:25  ne/insert   seed 700003      239 s  run score     -1,823,799   best     -1,827,073  -> new best, submission saved
+Finished.  Best score -1,827,073  (/home/claude/work/results/best_submission_easy.json)

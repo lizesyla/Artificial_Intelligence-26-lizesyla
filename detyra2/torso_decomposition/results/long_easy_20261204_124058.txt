@@ -1,0 +1,3 @@
+Long run on easy (n = 1357): 15 min, 1 workers, 5 min per run.  Start score: -1,825,932
+12:45:59  sa/insert   seed 1           300 s  run score     -1,815,578   best     -1,825,932
+12:51:00  hc/insert   seed 2           300 s  run score     -1,824,206   best     -1,825,984  -> new best, submission saved
