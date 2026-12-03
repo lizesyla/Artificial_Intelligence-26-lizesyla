@@ -1,0 +1,60 @@
+1) More and more apart pairs (100 guests, 50 men, 40 together pairs, seeds 0-1, limit 120 s)
+instance               men apart tog.  sym   pre   vars  clauses  answer  confl. build s solve s
+g100_a0_t40_s0          50     0   40   on    ok  16780    38755     SAT    1095    0.01    3.12
+g100_a0_t40_s1          50     0   40   on    ok  16780    38755     SAT      19    0.01    0.08
+g100_a200_t40_s0        50   200   40   on    ok  16780    40755     SAT       4    0.01    0.08
+g100_a200_t40_s1        50   200   40   on    ok  16780    40755     SAT       3    0.01    0.07
+g100_a400_t40_s0        50   400   40   on    ok  16780    42755     SAT       1    0.01    0.09
+g100_a400_t40_s1        50   400   40   on    ok  16780    42755     SAT       1    0.01    0.07
+g100_a600_t40_s0        50   600   40   on    ok  16780    44755     SAT       1    0.01    0.09
+g100_a600_t40_s1        50   600   40   on    ok  16780    44755     SAT       7    0.01    0.09
+g100_a800_t40_s0        50   800   40   on    ok  16780    46755     SAT      26    0.01    0.18
+g100_a800_t40_s1        50   800   40   on    ok  16780    46755     SAT     241    0.01    1.69
+g100_a900_t40_s0        50   900   40   on    ok  16780    47755     SAT    1506    0.01   10.42
+g100_a900_t40_s1        50   900   40   on    ok  16780    47755     SAT      12    0.01    0.14
+g100_a1000_t40_s0       50  1000   40   on    ok  16780    48755 UNKNOWN   26000    0.01  120.42
+g100_a1000_t40_s1       50  1000   40   on    ok  16780    48755   UNSAT   21988    0.01   73.10
+g100_a1100_t40_s0       50  1100   40   on    ok  16780    49755 UNKNOWN   33600    0.02  120.25
+g100_a1100_t40_s1       50  1100   40   on    ok  16780    49755   UNSAT    1960    0.01    1.79
+g100_a1200_t40_s0       50  1200   40   on    ok  16780    50755   UNSAT    7416    0.01   13.34
+g100_a1200_t40_s1       50  1200   40   on    ok  16780    50755   UNSAT    1124    0.02    0.99
+g100_a1400_t40_s0       50  1400   40   on    ok  16780    52755   UNSAT   19427    0.01   52.71
+g100_a1400_t40_s1       50  1400   40   on    ok  16780    52755   UNSAT    1032    0.02    0.92
+
+2) Gender: the number of men (max 6 men and 6 women per table -> 40..60 men)
+instance               men apart tog.  sym   pre   vars  clauses  answer  confl. build s solve s
+men40_a300_t40_s1       40   300   40   on    ok  16780    41755     SAT     124    0.01    0.26
+men50_a300_t40_s1       50   300   40   on    ok  16780    41755     SAT       3    0.01    0.07
+men55_a300_t40_s1       55   300   40   on    ok  16780    41755     SAT       5    0.01    0.07
+men60_a300_t40_s1       60   300   40   on    ok  16780    41755     SAT     130    0.01    0.29
+men61_a300_t40_s1       61   300   40   on UNSAT  16780    41755   UNSAT       0    0.01    0.00
+  same instance without the counting precheck (SAT solver alone, limit 60 s):
+men61_a300_t40_s1       61   300   40   on    ok  16780    41755 UNKNOWN   20500    0.01   60.09
+men70_a300_t40_s1       70   300   40   on UNSAT  16780    41755   UNSAT       0    0.02    0.00
+  same instance without the counting precheck (SAT solver alone, limit 60 s):
+men70_a300_t40_s1       70   300   40   on    ok  16780    41755 UNKNOWN   19200    0.01   60.05
+
+3) Contradictory pairs (UNSAT on purpose)
+instance               men apart tog.  sym   pre   vars  clauses  answer  confl. build s solve s
+conflict_pair           50   301   40   on UNSAT  16780    41765   UNSAT       0    0.01    0.00
+conflict_pair           50   301   40   on    ok  16780    41765   UNSAT      14    0.01    0.05
+group_of_11             50     0   10   on UNSAT  16780    38155   UNSAT       0    0.01    0.00
+group_of_11             50     0   10   on    ok  16780    38155   UNSAT       0    0.01    0.04
+
+4) Effect of symmetry breaking (same instances, seeds 0-2, limit 120 s)
+instance               men apart tog.  sym   pre   vars  clauses  answer  confl. build s solve s
+g100_a800_t40_s0        50   800   40   on    ok  16780    46755     SAT      26    0.01    0.13
+g100_a800_t40_s0        50   800   40  off    ok  16780    46710     SAT     135    0.01    0.21
+g100_a800_t40_s1        50   800   40   on    ok  16780    46755     SAT     241    0.01    1.05
+g100_a800_t40_s1        50   800   40  off    ok  16780    46710     SAT       0    0.01    0.06
+g100_a800_t40_s2        50   800   40   on    ok  16780    46755     SAT      38    0.01    0.19
+g100_a800_t40_s2        50   800   40  off    ok  16780    46710     SAT    1168    0.01    4.13
+
+5) Symmetry breaking on UNSAT instances (limit 120 s)
+instance               men apart tog.  sym   pre   vars  clauses  answer  confl. build s solve s
+g100_a1100_t40_s1       50  1100   40   on    ok  16780    49755   UNSAT    1960    0.01    1.81
+g100_a1100_t40_s1       50  1100   40  off    ok  16780    49710 UNKNOWN   27700    0.01  120.77
+g100_a1200_t40_s1       50  1200   40   on    ok  16780    50755   UNSAT    1124    0.02    0.85
+g100_a1200_t40_s1       50  1200   40  off    ok  16780    50710 UNKNOWN   27900    0.02  121.06
+g100_a1200_t40_s0       50  1200   40   on    ok  16780    50755   UNSAT    7416    0.01   16.49
+g100_a1200_t40_s0       50  1200   40  off    ok  16780    50710 UNKNOWN   31900    0.01  120.71

@@ -1,0 +1,24 @@
+Instance : men50_a300_t40_s1  (100 guests, 10 tables x 10 chairs, 50 men / 50 women)
+Pairs    : 300 apart, 40 together;  gender difference <= 3  ->  4..6 men per full table
+CNF      : 16780 variables, 41755 clauses (symmetry breaking on)
+           (1) every guest has a table              100 clauses
+           (2) at most one table per guest         4500 clauses
+           (3) at most S guests per table         20690 clauses
+           (4) apart pairs                         3000 clauses
+           (5) together pairs                       800 clauses
+           (6) gender balance                     12620 clauses
+           (7) symmetry breaking                     45 clauses
+Solver   : SAT   3 conflicts, 662 decisions, 3 learned clauses
+Time     : build 0.01 s, solve 0.07 s
+Check    : all constraints satisfied
+
+Table  1 (4 M, 6 F): M1f M25f M37m M44m M48f M50m M60f M69m M91f M98f
+Table  2 (6 M, 4 F): M2m M4f M7m M8m M30f M52f M57f M62m M89m M90m
+Table  3 (4 M, 6 F): M3f M16f M20m M39m M58f M76m M81f M83f M84f M86m
+Table  4 (5 M, 5 F): M13f M18m M19f M28f M31m M36m M56f M72f M97m M100m
+Table  5 (5 M, 5 F): M5m M15f M23f M29m M61m M75f M82m M87f M93f M96m
+Table  6 (5 M, 5 F): M6m M12m M17f M24f M26m M47m M67f M73f M88m M99f
+Table  7 (5 M, 5 F): M32f M35m M41m M42f M49m M59m M64f M77m M78f M94f
+Table  8 (4 M, 6 F): M21m M22f M33m M40f M46f M53f M63m M65f M68f M74m
+Table  9 (6 M, 4 F): M9m M10f M11m M27f M38m M43f M51m M55m M79m M92f
+Table 10 (6 M, 4 F): M14f M34f M45m M54f M66m M70f M71m M80m M85m M95m

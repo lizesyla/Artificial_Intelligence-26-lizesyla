@@ -775,13 +775,13 @@ def experiment(save: bool) -> None:
                      ("" if symmetry else "_nosym") + ("" if use_precheck else "_noprecheck"))
         return res
 
-    head = f"{'instance':<22}{'men':>4}{'apart':>6}{'tog.':>5}{'sym':>5}{'pre':>5}{'vars':>7}{'clauses':>9}" \
+    head = f"{'instance':<22}{'men':>4}{'apart':>6}{'tog.':>5}{'sym':>5}{'pre':>6}{'vars':>7}{'clauses':>9}" \
            f"{'answer':>8}{'confl.':>8}{'build s':>8}{'solve s':>8}"
 
     def row(inst, res, symmetry=True):
         pre = "UNSAT" if res.precheck else "ok"
         out(f"{inst.name:<22}{len(inst.men()):>4}{len(inst.apart):>6}{len(inst.together):>5}"
-            f"{'on' if symmetry else 'off':>5}{pre:>5}{res.nvars:>7}{res.nclauses:>9}{res.status:>8}"
+            f"{'on' if symmetry else 'off':>5}{pre:>6}{res.nvars:>7}{res.nclauses:>9}{res.status:>8}"
             f"{res.conflicts:>8}{res.build_s:>8.2f}{res.solve_s:>8.2f}")
 
     out("1) More and more apart pairs (100 guests, 50 men, 40 together pairs, seeds 0-1, limit 120 s)")
@@ -818,6 +818,13 @@ def experiment(save: bool) -> None:
     out(head)
     for seed in range(3):
         inst = generate_instance(apart=800, together=40, seed=seed)
+        row(inst, run(inst, True), True)
+        row(inst, run(inst, False), False)
+    out()
+    out("5) Symmetry breaking on UNSAT instances (limit 120 s)")
+    out(head)
+    for a, seed in ((1100, 1), (1200, 1), (1200, 0)):
+        inst = generate_instance(apart=a, together=40, seed=seed)
         row(inst, run(inst, True), True)
         row(inst, run(inst, False), False)
     if save:

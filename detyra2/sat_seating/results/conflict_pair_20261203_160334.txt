@@ -1,0 +1,14 @@
+Instance : conflict_pair  (100 guests, 10 tables x 10 chairs, 50 men / 50 women)
+Pairs    : 301 apart, 40 together;  gender difference <= 3  ->  4..6 men per full table
+CNF      : 16780 variables, 41765 clauses (symmetry breaking on)
+           (1) every guest has a table              100 clauses
+           (2) at most one table per guest         4500 clauses
+           (3) at most S guests per table         20690 clauses
+           (4) apart pairs                         3010 clauses
+           (5) together pairs                       800 clauses
+           (6) gender balance                     12620 clauses
+           (7) symmetry breaking                     45 clauses
+Precheck : UNSAT - M88 and M80 must sit apart but are in the same 'together' group  (the SAT solver was not needed)
+Solver   : UNSAT   0 conflicts, 0 decisions, 0 learned clauses
+Time     : build 0.01 s, solve 0.00 s
+The formula is UNSATISFIABLE: no seating meets all the conditions.

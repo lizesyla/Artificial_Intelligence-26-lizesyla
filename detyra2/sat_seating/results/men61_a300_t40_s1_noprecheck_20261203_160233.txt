@@ -1,0 +1,12 @@
+Instance : men61_a300_t40_s1  (100 guests, 10 tables x 10 chairs, 61 men / 39 women)
+Pairs    : 300 apart, 40 together;  gender difference <= 3  ->  4..6 men per full table
+CNF      : 16780 variables, 41755 clauses (symmetry breaking on)
+           (1) every guest has a table              100 clauses
+           (2) at most one table per guest         4500 clauses
+           (3) at most S guests per table         20690 clauses
+           (4) apart pairs                         3000 clauses
+           (5) together pairs                       800 clauses
+           (6) gender balance                     12620 clauses
+           (7) symmetry breaking                     45 clauses
+Solver   : UNKNOWN   20500 conflicts, 36339 decisions, 20500 learned clauses
+Time     : build 0.01 s, solve 60.09 s
