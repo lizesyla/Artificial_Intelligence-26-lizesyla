@@ -11,6 +11,17 @@ Përshkrimi i detyrës: [Detyra2.md](https://github.com/adrianymeri/Artificial-I
 | 3 | Killer Sudoku | Constraint Programming (CSP): forward checking, MRV, MAC me AC-3 dhe GAC për kafazet | [`killer_sudoku/`](killer_sudoku/) | ✅ gati |
 | 4 | Torso Decompositions (ESA SpOC-3) | Metaheuristika: GRASP, Hill Climbing, Simulated Annealing | [`torso_decomposition/`](torso_decomposition/) | ✅ gati |
 
+Secila pjesë ka raportin e vet në shqip (`report.md`), testet automatike (`--test`) dhe rezultatet e ekzekutimeve reale (`results/`).
+
+## Rezultatet kryesore
+
+| Pjesa | Rezultati |
+|---|---|
+| 1 — Blocked N-Queens | Heuristika e propozuar h4 (admissible dhe consistent) zgjidh **70 nga 70** tabela me N = 8…32; h1 zgjidh 34, h2 30, h3 20 (limit 50 000 nyje). Raporti: [`blocked_queens/report.md`](blocked_queens/report.md) |
+| 2 — SAT | Formula me 1000 variabla kryesore dhe ≈ 42 000 klauzola; shembulli me 100 mysafirë zgjidhet për < 1 s. Thyerja e simetrisë i bën instancat UNSAT të provueshme (1–17 s, kundrejt > 120 s pa të). Raporti: [`sat_seating/report.md`](sat_seating/report.md) |
+| 3 — Killer Sudoku | MAC me GAC për kafazet zgjidh **12 nga 12** enigma (easy–expert); forward checking 9, backtracking i thjeshtë 4. Raporti: [`killer_sudoku/report.md`](killer_sudoku/report.md) |
+| 4 — Torso Decompositions | Hypervolume i normalizuar: easy 0.972, medium 0.677, hard 0.241 (min-degree: 0.956 / 0.487 / 0.102). Raporti: [`torso_decomposition/report.md`](torso_decomposition/report.md) |
+
 ## Si ekzekutohet
 
 Python 3.8 ose më i ri, pa paketa të jashtme. Komandat ekzekutohen nga dosja e secilës pjesë:

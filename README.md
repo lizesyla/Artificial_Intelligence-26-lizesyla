@@ -5,7 +5,7 @@ Detyrat semestrale për lëndën **Inteligjenca Artificiale**, të implementuara
 | Detyra | Tema | Dosja | Afati |
 |---|---|---|---|
 | 1 | Teknikat e painformuara të kërkimit (*Uninformed Search*) | [`detyra1/`](detyra1/) | dorëzuar |
-| 2 | Kërkimi i informuar (A*), SAT, Constraint Programming, Metaheuristika | [`detyra2/`](detyra2/) | 3 Dhjetor 2026 |
+| 2 | Kërkimi i informuar (A*), SAT, Constraint Programming, Metaheuristika | [`detyra2/`](detyra2/) | dorëzuar (3 Dhjetor 2026) |
 
 ## Struktura
 
@@ -26,4 +26,5 @@ Detyrat semestrale për lëndën **Inteligjenca Artificiale**, të implementuara
 ## Kërkesat
 
 - Python **3.8 ose më i ri**.
-- Udhëzimet e ekzekutimit janë te README-ja e secilës detyrë.
+- Nuk nevojitet asnjë paketë e jashtme.
+- Udhëzimet e ekzekutimit janë te README-ja e secilës detyrë, dhe çdo pjesë ka raportin e vet (`report.md`).
