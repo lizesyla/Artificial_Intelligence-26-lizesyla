@@ -9,6 +9,7 @@
 | Skedari | Përmbajtja |
 |---|---|
 | `blocked_queens.py` | modeli, leximi i instancave ASP, A*, pesë heuristikat, kontrolli i admissibility, 18 teste |
+| `ui_blocked_queens.py` | vizualizimi i A* me tkinter |
 | `instances/` | tabelat e përdorura në eksperimente, në formatin ASP (`num/1`, `block/2`) |
 | `results/` | rezultatet e ekzekutimeve reale dhe `runs.csv` |
 
@@ -29,6 +30,8 @@ python blocked_queens.py --n 20 --density 0.1 --seed 2      # tabelë e rastësi
 python blocked_queens.py --n 12 --seed 3 --all-heuristics   # të gjitha heuristikat në të njëjtën tabelë
 python blocked_queens.py --admissibility                    # krahasimi me koston e vërtetë
 python blocked_queens.py --experiment --save                # tabelat e seksionit 7
+python ui_blocked_queens.py                                 # vizualizimi
+python ui_blocked_queens.py --selftest                      # vizualizimi = A* i programit kryesor
 ```
 
 Shtoni `--save` për ta ruajtur output-in në `results/`. Nuk nevojitet asnjë paketë e jashtme.
@@ -230,6 +233,12 @@ Këtu A* duhet ta zbrazë OPEN për ta provuar që nuk ka zgjidhje. Komanda ësh
 | n10_b40_s4 | 309 | 309 | 309 | 126 | 96 | 96 |
 
 Pa zbulimin e gjendjeve pa rrugëdalje (h0, h1, h2), A* duhet të kalojë **të gjithë** pemën, dhe renditja nuk ndihmon fare. h3 i pret degët ku një rresht mbetet pa opsion, kurse h4 pret edhe më shumë falë testit të çiftimit. Këtu h4 dhe h4a janë të barabarta, sepse kur nuk ka zgjidhje duhet të vizitohen të gjitha nyjet e mbetura, në çfarëdo renditje.
+
+### 7.4 Vizualizimi
+
+`ui_blocked_queens.py` e tregon A*-in hap pas hapi në një tabelë. Katrorët e bllokuar janë të errët, dhe mbretëreshat e nyjes që zgjerohet shfaqen me ngjyrë blu. Në rreshtin që plotësohet, çdo fëmijë del me ngjyrë të gjelbër me vlerën e f-së kur hyn në OPEN, ose me X të kuqe kur pritet sepse h = ∞. Paneli anësor tregon f = g + h, madhësinë e OPEN dhe numëruesit. Butoni **Compare heuristics** ekzekuton A* me të gjitha heuristikat në tabelën aktuale. Tabela mund të jetë e rastësishme, shembulli i detyrës ose një skedar `.lp`.
+
+Vizualizimi përdor saktësisht të njëjtin A* si programi kryesor, vetëm se ndalet pas çdo ngjarjeje. `python ui_blocked_queens.py --selftest` e krahason me `astar()` në 30 tabela × 6 heuristika: statusi, zgjidhja, nyjet e zgjeruara, të gjeneruara dhe të prera dalin të njëjta.
 
 ## 8. Diskutimi — si u arrit te h4
 

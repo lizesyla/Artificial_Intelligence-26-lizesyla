@@ -11,6 +11,7 @@ python blocked_queens.py --test
 python blocked_queens.py --example
 python blocked_queens.py --n 20 --density 0.1 --seed 2
 python blocked_queens.py --experiment --save
+python ui_blocked_queens.py              # vizualizimi i A* (tkinter)
 ```
 
 | Heuristika | Admissible | Tabela të zgjidhura (nga 70, N = 8…32, limit 50 000 nyje) |
