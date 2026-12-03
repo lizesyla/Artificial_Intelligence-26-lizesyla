@@ -8,6 +8,7 @@
 | Skedari | Përmbajtja |
 |---|---|
 | `killer_sudoku.py` | modeli CSP, pesë zgjidhës (BT, FC, MRV, MAC, MAC+LCV), propagimi AC-3 dhe GAC për kafazet, gjeneratori i enigmave, 13 teste |
+| `ui_killer_sudoku.py` | vizualizimi i zgjidhësve me tkinter |
 | `puzzles/` | 12 enigma me zgjidhje unike, nga 3 për secilin nivel (easy, medium, hard, expert) |
 | `results/` | rezultatet e ekzekutimeve reale dhe `runs.csv` |
 
@@ -24,6 +25,8 @@ python killer_sudoku.py puzzles/expert_1.txt --all-methods  # krahason të pesë
 python killer_sudoku.py puzzles/expert_2.txt --count        # kontrollon nëse zgjidhja është unike
 python killer_sudoku.py --generate hard --seed 4            # enigmë e re me zgjidhje unike
 python killer_sudoku.py --experiment --save                 # tabelat e seksionit 7
+python ui_killer_sudoku.py                                  # vizualizimi
+python ui_killer_sudoku.py --selftest                       # vizualizimi = zgjidhësi i programit kryesor
 ```
 
 **Formati i enigmës:** 9 rreshta me shkronjën e kafazit për çdo qelizë, pastaj një rresht `<kafazi> <shuma>` për secilin kafaz:
@@ -168,6 +171,12 @@ Sa qeliza fikson vetëm konsistenca fillestare (AC-3 + GAC i kafazeve), para cak
 | medium_1–3 | 4–13 | 356–518 |
 | hard_1–3 | 4–13 | 356–538 |
 | expert_1–3 | 3–8 | 495–597 |
+
+### 7.4 Vizualizimi
+
+`ui_killer_sudoku.py` e tregon kërkimin hap pas hapi në rrjetë. Kafazet vizatohen me vija të ndërprera dhe me shumën në këndin e sipërm majtas. Shifrat e vendosura nga kërkimi janë blu, kurse ato të fiksuara nga propagimi janë gri. Qeliza që po caktohet është e verdhë, dhe vlera që sapo dështoi ka kornizë të kuqe. Me opsionin **Show candidates**, çdo qelizë e hapur tregon domenin e saj me shifra të vogla. Kështu shihet si MAC i redukton domenet pas çdo caktimi, dhe sa vlera i mbeten enigmës para kërkimit. Enigma zgjidhet nga `puzzles/`, nga një skedar ose gjenerohet e re. Butoni **Compare methods** e zgjidh me të pesë metodat.
+
+Vizualizimi përdor të njëjtat funksione si `Solver`: zgjedhjen e variablës, renditjen e vlerave, forward checking dhe propagimin. `python ui_killer_sudoku.py --selftest` e krahason me `solve()` në 14 enigma × 5 metoda: statusi, rrjeta, caktimet dhe backtrack-et dalin të njëjta.
 
 ## 8. Diskutimi
 

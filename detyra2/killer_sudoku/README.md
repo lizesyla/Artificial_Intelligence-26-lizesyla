@@ -12,6 +12,7 @@ python killer_sudoku.py puzzles/hard_1.txt
 python killer_sudoku.py puzzles/expert_1.txt --all-methods
 python killer_sudoku.py --generate hard --seed 4
 python killer_sudoku.py --experiment --save
+python ui_killer_sudoku.py               # vizualizimi (tkinter)
 ```
 
 | Metoda | Enigma të zgjidhura (nga 12, limit 200 000 caktime) |
