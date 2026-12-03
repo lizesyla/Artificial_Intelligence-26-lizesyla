@@ -1,0 +1,20 @@
+Puzzle   : medium_3  (medium), 31 cages, sizes 1-4
+Method   : mac
+Status   : FOUND
+Search   : 225 assignments, 99 backtracks, 0.027 s
+Check    : all constraints satisfied
+
++-------+-------+-------+   +-------+-------+-------+
+| A B C | C C D | E F F |   | 8 3 4 | 6 5 9 | 7 1 2 |
+| B B B | C D D | E G F |   | 9 1 5 | 2 4 7 | 6 3 8 |
+| H I I | I J J | J G K |   | 7 2 6 | 3 1 8 | 9 5 4 |
++-------+-------+-------+   +-------+-------+-------+
+| L M M | N O P | Q K K |   | 2 7 3 | 4 6 1 | 8 9 5 |
+| L R M | N N P | Q Q S |   | 6 4 1 | 8 9 5 | 2 7 3 |
+| L R T | T T P | U V V |   | 5 9 8 | 7 3 2 | 1 4 6 |
++-------+-------+-------+   +-------+-------+-------+
+| R R W | X X U | U V Y |   | 3 5 2 | 9 7 6 | 4 8 1 |
+| Z a W | W b b | c c Y |   | 4 6 9 | 1 8 3 | 5 2 7 |
+| Z a d | d b b | e e e |   | 1 8 7 | 5 2 4 | 3 6 9 |
++-------+-------+-------+   +-------+-------+-------+
+Cage sums: A=8  B=18  C=17  D=20  E=13  F=11  G=8  H=7  I=11  J=18  K=18  L=13  M=11  N=21  O=6  P=8  Q=17  R=21  S=3  T=18  U=11  V=18  W=12  X=16  Y=8  Z=5  a=14  b=17  c=7  d=12  e=18

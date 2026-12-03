@@ -1,0 +1,20 @@
+Puzzle   : medium_2  (medium), 34 cages, sizes 1-4
+Method   : fc
+Status   : FOUND
+Search   : 3580 assignments, 2059 backtracks, 0.010 s
+Check    : all constraints satisfied
+
++-------+-------+-------+   +-------+-------+-------+
+| A A B | C C C | D E E |   | 2 8 4 | 6 9 5 | 1 7 3 |
+| F G B | B H H | H I I |   | 9 1 5 | 3 4 7 | 6 8 2 |
+| J G K | L L M | N N O |   | 6 3 7 | 1 8 2 | 5 9 4 |
++-------+-------+-------+   +-------+-------+-------+
+| J J K | P P M | Q Q O |   | 3 7 9 | 5 1 6 | 2 4 8 |
+| R R S | S S M | T Q Q |   | 5 6 2 | 8 7 4 | 9 3 1 |
+| R U V | V W W | T T X |   | 1 4 8 | 9 2 3 | 7 6 5 |
++-------+-------+-------+   +-------+-------+-------+
+| Y U Z | Z a a | a b c |   | 7 2 6 | 4 5 8 | 3 1 9 |
+| U U d | d e e | f f c |   | 8 9 3 | 2 6 1 | 4 5 7 |
+| g g g | d e h | h f c |   | 4 5 1 | 7 3 9 | 8 2 6 |
++-------+-------+-------+   +-------+-------+-------+
+Cage sums: A=10  B=12  C=20  D=1  E=10  F=9  G=4  H=17  I=10  J=16  K=16  L=9  M=12  N=14  O=12  P=6  Q=10  R=12  S=17  T=22  U=23  V=17  W=5  X=5  Y=7  Z=10  a=16  b=1  c=22  d=12  e=10  f=11  g=10  h=17

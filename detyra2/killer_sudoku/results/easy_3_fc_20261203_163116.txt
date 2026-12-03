@@ -1,0 +1,20 @@
+Puzzle   : easy_3  (easy), 40 cages, sizes 1-3
+Method   : fc
+Status   : FOUND
+Search   : 751 assignments, 371 backtracks, 0.002 s
+Check    : all constraints satisfied
+
++-------+-------+-------+   +-------+-------+-------+
+| A B C | C D D | E F F |   | 2 1 4 | 8 7 9 | 3 5 6 |
+| A B G | H H I | E E J |   | 6 7 3 | 1 2 5 | 9 4 8 |
+| K B G | L M M | N O J |   | 5 8 9 | 4 3 6 | 2 7 1 |
++-------+-------+-------+   +-------+-------+-------+
+| P Q G | L M R | S O O |   | 7 4 8 | 5 9 3 | 1 6 2 |
+| P Q T | L U U | S V W |   | 1 9 6 | 2 4 7 | 5 8 3 |
+| P Q X | Y U Z | a V W |   | 3 5 2 | 6 8 1 | 7 9 4 |
++-------+-------+-------+   +-------+-------+-------+
+| b c X | d d Z | a e f |   | 4 6 1 | 7 5 2 | 8 3 9 |
+| b g h | d i j | j e k |   | 8 3 7 | 9 1 4 | 6 2 5 |
+| b l l | l i m | m n k |   | 9 2 5 | 3 6 8 | 4 1 7 |
++-------+-------+-------+   +-------+-------+-------+
+Cage sums: A=8  B=16  C=12  D=16  E=16  F=11  G=20  H=3  I=5  J=9  K=5  L=11  M=18  N=2  O=15  P=11  Q=18  R=3  S=6  T=6  U=19  V=17  W=7  X=3  Y=6  Z=3  a=15  b=21  c=6  d=21  e=5  f=9  g=3  h=7  i=7  j=10  k=12  l=10  m=12  n=1

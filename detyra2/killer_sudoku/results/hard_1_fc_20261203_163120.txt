@@ -1,0 +1,20 @@
+Puzzle   : hard_1  (hard), 32 cages, sizes 1-5
+Method   : fc
+Status   : FOUND
+Search   : 128698 assignments, 71959 backtracks, 0.440 s
+Check    : all constraints satisfied
+
++-------+-------+-------+   +-------+-------+-------+
+| A A A | B C D | E E E |   | 6 3 9 | 2 5 1 | 7 4 8 |
+| B B B | B D D | D F F |   | 4 5 8 | 3 6 7 | 9 1 2 |
+| G H H | H I J | K K K |   | 1 7 2 | 8 4 9 | 3 6 5 |
++-------+-------+-------+   +-------+-------+-------+
+| L L M | H N J | O O P |   | 5 8 3 | 4 1 6 | 2 9 7 |
+| Q R S | N N J | O T P |   | 2 9 4 | 7 3 8 | 1 5 6 |
+| Q Q S | S N U | T T P |   | 7 6 1 | 5 9 2 | 4 8 3 |
++-------+-------+-------+   +-------+-------+-------+
+| V Q W | X X U | Y Z P |   | 3 4 6 | 1 2 5 | 8 7 9 |
+| V a W | b b U | Y Z c |   | 8 2 5 | 9 7 4 | 6 3 1 |
+| d a W | e b f | Z Z Z |   | 9 1 7 | 6 8 3 | 5 2 4 |
++-------+-------+-------+   +-------+-------+-------+
+Cage sums: A=18  B=22  C=5  D=23  E=19  F=3  G=1  H=21  I=4  J=23  K=14  L=13  M=3  N=20  O=12  P=25  Q=19  R=9  S=10  T=17  U=11  V=11  W=18  X=3  Y=14  Z=21  a=3  b=24  c=1  d=9  e=6  f=3
