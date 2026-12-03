@@ -52,7 +52,7 @@ ku p₁…pₙ është një **permutacion** i kulmeve dhe t ∈ {0, …, n−1} 
 1. madhësia e torsos sa më e **madhe**, pra t sa më i **vogël**;
 2. gjerësia e torsos sa më e **vogël**.
 
-Torso më i madh zakonisht ka gjerësi më të madhe. Prandaj nuk ka një zgjidhje të vetme më të mirë, por një **frontë Pareto** me kompromise. Lejohen deri në **20 vektorë** për dorëzim, dhe cilësia e tyre matet me **hypervolume**. Gjerësitë mbi 500 llogariten si 501.
+Torso më i madh zakonisht ka gjerësi më të madhe. Prandaj nuk ka një zgjidhje të vetme më të mirë, por një **frontë Pareto** me kompromise. Lejohen deri në **20 vektorë** për dorëzim, dhe cilësia e tyre matet me **hypervolume** (seksioni 2.3). Nëse ndonjë hap eliminimi, edhe para t, ka out-degree mbi 500, vektori llogaritet me gjerësi 501.
 
 **Tri instancat:**
 
@@ -82,11 +82,20 @@ Peizazhi ka **shumë pllaja**. Gjerësia është një maksimum, kështu që shum
 
 ### 2.3 Funksioni objektiv
 
-**Për dorëzimin** matim hypervolume të pikave (t, width), ku të dyja minimizohen. Pika referuese është (n, 501): t = n do të thotë torso bosh, dhe 501 është gjerësia "e dështuar". Për t'i krahasuar instancat, raportojmë vlerën e normalizuar HV / (n · 501) ∈ [0, 1]. Pikën referuese e kemi zgjedhur ne: platforma e sfidës mund ta normalizojë ndryshe, por të gjitha krahasimet në këtë raport bëhen me të njëjtën pikë.
+**Score-i zyrtar.** Programi e llogarit score-in njësoj si vlerësuesi zyrtar i ESA-s (`graph_torso_udp` dhe `pygmo`):
+
+- Çdo vektor jep pikën (t, width), dhe të dyja vlerat minimizohen.
+- Hypervolume matet ndaj pikës referuese **(n, n)**. Një pikë llogaritet nëse t < n dhe width < n.
+- Kufiri prej 500 vlen për **çdo hap** eliminimi, edhe para t. Nëse ndonjë hap ka out-degree mbi 500, vektori merr gjerësinë 501. Kjo pikë llogaritet prapë, nëse 501 < n.
+- **Score = −hypervolume**, pra sa më negativ, aq më mirë. Kështu shfaqet në leaderboard-in e sfidës, ku vlerat janë rreth −1.8 milion për small/medium dhe rreth −5 milion për large.
+
+Për t'i krahasuar instancat raportojmë edhe hypervolume të normalizuar, HV / n² ∈ [0, 1].
+
+Testet `test_simple_hypervolume` dhe `test_width_cap` e kontrollojnë këtë rregull: një pikë me gjerësi 501 llogaritet, dhe një hap mbi 500 kudo në permutacion e bën gjerësinë 501 për çdo t.
 
 **Gjatë kërkimit** maksimizojmë hypervolume e **të gjithë kurbës** së permutacionit aktual:
 
-f(π) = Σₜ (501 − width_π(t)).
+f(π) = Σₜ (n − width_π(t)).
 
 Meqë kurba është shkallë jo-rritëse, hypervolume i të gjitha pikave (t, width(t)) është saktësisht kjo shumë (testi `test_curve_area_equals_hypervolume`). Kjo është më e butë se HV i vetëm 20 pikave, sepse çdo përmirësim i kurbës kudo shpërblehet.
 
@@ -154,8 +163,8 @@ T₀ = Δ̄ / ln(1/0.05).
 
 Në fund, nga pikat Pareto të arkivit zgjidhen **20 pikat me hypervolume maksimal**, me programim dinamik të saktë:
 
-g[c][i] = max_{l > i} ( (t_l − t_i) · (501 − w_i) + g[c−1][l] ),
-g[1][i] = (n − t_i) · (501 − w_i).
+g[c][i] = max_{l > i} ( (t_l − t_i) · (n − w_i) + g[c−1][l] ),
+g[1][i] = (n − t_i) · (n − w_i).
 
 Këtu g[c][i] është sipërfaqja më e madhe kur pika i është më e majta e zgjedhur dhe përdoren c pika. Kompleksiteti është O(20 · P²), ku P është numri i pikave Pareto. Testi `test_dp_selection_is_optimal` e krahason me provimin e të gjitha nënbashkësive.
 
@@ -167,39 +176,57 @@ Këtu g[c][i] është sipërfaqja më e madhe kur pika i është më e majta e z
 | Ndërtimi `frontier` | O(m log n) |
 | Një iteracion `rebuild` | ndërtimi + vlerësimi: 3 ms (easy), 12 ms (medium), 0.35 s (hard) |
 | Një iteracion `insert` | vlerësimi: 1 ms (easy), 2.5 ms (medium), 50 ms (hard) |
-| Zgjedhja e 20 pikave | O(20 · P²), P ≤ 501 |
+| Zgjedhja e 20 pikave | O(20 · P²), P ≤ 502 |
 
 ## 7. Metodologjia e testimit
 
 `python torso_decomposition.py --test` ekzekuton 18 teste:
 
-- **Vlerësimi:** shembulli i sfidës (madhësia 4, gjerësia 2); vlerësimi i shpejtë = zbatimi naiv në 60 grafe të rastësishme; graf i plotë; validimi i vektorëve të gabuar (gjatësia, përsëritjet, t jashtë kufijve); kufiri 501; forma e kurbës (jo-rritëse, width(n−1) = 0, width(t) ≤ n−1−t).
-- **Hypervolume:** llogaritje me dorë; HV i kurbës = HV i të gjitha pikave; DP i 20 pikave = optimumi me provim të plotë.
+- **Vlerësimi:** shembulli i sfidës (madhësia 4, gjerësia 2); vlerësimi i shpejtë = zbatimi naiv në 60 grafe të rastësishme; graf i plotë; validimi i vektorëve të gabuar (gjatësia, përsëritjet, t jashtë kufijve); kufiri 501 (një hap mbi 500 kudo në permutacion → gjerësia 501 për çdo t); forma e kurbës (jo-rritëse, width(n−1) = 0, width(t) ≤ n−1−t).
+- **Hypervolume:** llogaritje me dorë me pikën referuese (n, n), përfshirë një pikë me gjerësi 501; HV i kurbës = HV i të gjitha pikave; DP i 20 pikave = optimumi me provim të plotë.
 - **Kërkimi:** të gjitha ndërtimet japin permutacione; `frontier` ruan prefiksin; `frontier` dhe `mindeg` janë më të mirë se `random`; lëvizjet kthehen saktë (*undo*); HC nuk përkeqësohet kurrë; **çdo pikë e arkivit riprodhohet** kur vektori i saj rivlerësohet; GRASP nuk është më i keq se greedy; ekzekutimi është i riprodhueshëm me të njëjtin seed; skedari i dorëzimit lexohet dhe rivlerësohet saktë.
 
 ## 8. Rezultatet
 
 Të gjitha ekzekutimet janë bërë me `python torso_decomposition.py --experiment --save` (Python 3.13, një bërthamë). Çdo metodë është ekzekutuar me seed 0, 1 dhe 2. Kërkimi lokal ka të njëjtin buxhet iteracionesh për të gjitha metodat: 3000 për easy dhe medium, 300 për hard. HC dhe SA nisin nga GRASP me 10 ndërtime.
 
-Kolonat: **w(t=0)** është gjerësia e gjithë permutacionit (torso = të gjitha kulmet); **HV20** është hypervolume i normalizuar i 20 pikave të dorëzimit.
+**Score** është score-i zyrtar i 20 pikave të dorëzimit (−hypervolume ndaj (n, n); sa më negativ, aq më mirë).
 
-### 8.1 Mesataret (3 seed-e)
+### 8.1 Score-i mesatar (3 seed-e)
 
-| Metoda | easy HV20 | medium HV20 | hard HV20 | Koha për ekzekutim (easy / medium / hard) |
+| Metoda | easy | medium | hard | Koha për ekzekutim (easy / medium / hard) |
 |---|---|---|---|---|
-| greedy / random | 0.6453 | 0.1714 | 0.0988 | < 0.1 s |
-| greedy / degree | 0.4299 | 0.4517 | 0.1017 | < 0.1 s |
-| greedy / mindeg | 0.9558 | 0.4871 | 0.1017 | < 0.5 s |
-| greedy / frontier | 0.9534 | 0.6338 | 0.1911 | < 0.3 s |
-| GRASP (10 ndërtime) | 0.9626 | 0.6570 | 0.2320 | 0.1 / 0.1 / 3.5 s |
-| HC + rebuild | 0.9689 | 0.6716 | 0.2323 | 10 / 39 / 108 s |
-| **SA + rebuild** | **0.9693** | **0.6721** | 0.2323 | 10 / 39 / 117 s |
-| SA + insert | 0.9669 | 0.6570 | **0.2395** | 3 / 7 / 18 s |
-| **Të gjitha ekzekutimet bashkë** | **0.9723** | **0.6772** | **0.2413** | — |
+| greedy / random | −1,600,315 | −1,256,302 | −4,670,050 | < 0.1 s |
+| greedy / degree | −1,453,885 | −1,572,883 | −4,793,652 | < 0.1 s |
+| greedy / mindeg | −1,811,400 | −1,597,714 | −4,793,652 | < 0.5 s |
+| greedy / frontier | −1,809,760 | −1,700,561 | −4,902,305 | < 0.3 s |
+| GRASP (10 ndërtime) | −1,816,047 | −1,716,776 | −4,951,971 | 0.1 / 0.1 / 3.2 s |
+| HC + rebuild | −1,820,328 | −1,727,015 | −4,952,414 | 9 / 38 / 112 s |
+| **SA + rebuild** | **−1,820,547** | **−1,727,351** | −4,952,452 | 9 / 38 / 123 s |
+| SA + insert | −1,818,932 | −1,716,786 | **−4,960,860** | 3 / 7 / 17 s |
+| **Të gjitha ekzekutimet bashkë** | **−1,822,584** | **−1,730,979** | **−4,962,898** | — |
 
-Rreshti i fundit bashkon arkivat e të gjitha ekzekutimeve të një instance. Prej tij janë ndërtuar skedarët `results/best_submission_{easy,medium,hard}.json`.
+Rreshti i fundit bashkon arkivat e të gjitha ekzekutimeve të një instance. Prej tij janë ndërtuar skedarët `results/best_submission_{easy,medium,hard}.json`. Score-i i tyre kontrollohet me:
 
-### 8.2 Fronta më e mirë — easy
+```
+python torso_decomposition.py hard --verify results/best_submission_hard.json
+```
+
+**Vërejtje për hard:** një permutacion i rastësishëm ka hapa me out-degree mbi 500, prandaj merr gjerësinë 501 për çdo t. Pika e vetme (0, 501) jep tashmë 2426 · (2426 − 501) = 4,670,050, prandaj greedy / random merr −4,670,050. Në hard, puna e vërtetë është në atë që shtohet mbi këtë vlerë: frontier shton ≈ 232 000, GRASP ≈ 282 000, dhe SA + insert ≈ 291 000.
+
+### 8.2 Krahasimi me leaderboard-in e ESA-s
+
+Score-et e leaderboard-it zyrtar të sfidës (gjendja e publikuar, 13.10.2026):
+
+| Grafi | Score-i ynë | Vendi i 1-rë | Vendi i 5-të | Vendi i 10-të | Vendi ynë (afërsisht) |
+|---|---|---|---|---|---|
+| small-graph (easy) | −1,822,584 | −1,829,919 | −1,829,798 | −1,804,038 | 7 |
+| medium-graph (medium) | −1,730,979 | −1,745,122 | −1,725,223 | −1,246,424 | 5 |
+| large-graph (hard) | −4,962,898 | −5,493,062 | −5,164,088 | −4,648,875 | 6 |
+
+Pra rezultatet tona do të renditeshin në gjysmën e parë të leaderboard-it për të tri grafet. Ekipet e para kanë përdorur kohë llogaritjeje shumë më të gjatë dhe metoda më të specializuara.
+
+### 8.3 Fronta më e mirë — easy
 
 | t | Madhësia e torsos | Gjerësia |
 |---|---|---|
@@ -214,7 +241,7 @@ Rreshti i fundit bashkon arkivat e të gjitha ekzekutimeve të një instance. Pr
 
 (Tabela e plotë me 18 pikat është te `results/experiment_easy_*.txt`.) Gjerësia e gjithë grafit ra nga 23 (`mindeg`) në **17**, dhe me heqjen e 295 kulmeve bie në 16.
 
-### 8.3 Fronta më e mirë — medium
+### 8.4 Fronta më e mirë — medium
 
 | t | Madhësia e torsos | Gjerësia |
 |---|---|---|
@@ -229,13 +256,14 @@ Rreshti i fundit bashkon arkivat e të gjitha ekzekutimeve të një instance. Pr
 | 1275 | 124 | 61 |
 | 1356 | 43 | 8 |
 
-Këtu kompromisi është i qartë: gjysma e grafit (torso me 703 kulme) ka gjerësi 154, kurse i gjithë grafi ka 242. `mindeg` jep 284 për të gjithë grafin dhe kurbë të sheshtë deri afër fundit, prandaj HV i tij është vetëm 0.487.
+Këtu kompromisi është i qartë: gjysma e grafit (torso me 703 kulme) ka gjerësi 154, kurse i gjithë grafi ka 242. `mindeg` jep 284 për të gjithë grafin dhe kurbë të sheshtë deri afër fundit, prandaj score-i i tij është vetëm rreth −1.60 milion.
 
-### 8.4 Fronta më e mirë — hard
+### 8.5 Fronta më e mirë — hard
 
 | t | Madhësia e torsos | Gjerësia |
 |---|---|---|
-| 39 | 2387 | 497 |
+| 0 | 2426 | 499 |
+| 338 | 2088 | 492 |
 | 939 | 1487 | 489 |
 | 1612 | 814 | 455 |
 | 1714 | 712 | 353 |
@@ -243,32 +271,31 @@ Këtu kompromisi është i qartë: gjysma e grafit (torso me 703 kulme) ka gjer�
 | 1918 | 508 | 149 |
 | 2017 | 409 | 90 |
 | 2142 | 284 | 53 |
-| 2292 | 134 | 23 |
-| 2374 | 52 | 11 |
+| 2333 | 93 | 17 |
 
 Për torso më të madh se ≈ 820 kulme, gjerësia mbetet afër kufirit 500. Në zonën 500–800 kulme gjerësia bie pothuajse 1 për çdo kulm të hequr, që do të thotë se torso atje është pothuajse klikë.
 
 ## 9. Diskutimi
 
-**Ndërtimi ka rëndësi më shumë se çdo gjë tjetër.** `random` dhe `degree` janë shumë larg. `mindeg` është i mirë për gjerësinë e gjithë grafit, por jep kurbë të sheshtë. `frontier` jep kurbë që bie gradualisht. Në medium, kalimi nga `mindeg` te `frontier` rrit HV nga 0.487 në 0.634; në hard pothuajse e dyfishon (0.102 → 0.191).
+**Ndërtimi ka rëndësi më shumë se çdo gjë tjetër.** `random` dhe `degree` janë shumë larg. `mindeg` është i mirë për gjerësinë e gjithë grafit, por jep kurbë të sheshtë. `frontier` jep kurbë që bie gradualisht. Në medium, kalimi nga `mindeg` te `frontier` e përmirëson score-in nga −1,597,714 në −1,700,561. Në hard e rrit pjesën mbi pikën e lirë (0, 501) nga ≈ 124 000 në ≈ 232 000.
 
 **Cila fqinjësi është më e mira varet nga instanca.** Me të njëjtin buxhet iteracionesh:
 
-- Në **easy dhe medium** fiton `rebuild`: e përmirëson GRASP-in (medium: 0.657 → 0.672), kurse lëvizjet e vogla (`insert`) në medium nuk japin **asnjë** përmirësim. Arsyeja është peizazhi me pllaja (seksioni 2.2): gjerësia ndryshon vetëm kur ndryshon struktura e madhe e rajonit, jo kur zhvendoset një kulm. Në easy, SA + insert dha një herë rezultatin më të mirë individual (0.9705, seed 0). Kjo nuk erdhi nga kurba përfundimtare (0.966), por nga arkivi: SA lëviz shumë dhe arkivi mbledh pika të mira gjatë rrugës. Por të tre seed-et e tij janë shumë më të shpërndarë se ato të `rebuild`.
-- Në **hard** fiton `insert` (0.2395 kundrejt 0.2323), dhe është edhe 6–7 herë më i shpejtë (18 s kundrejt 115 s). Në hard, GRASP me rcl = 2 e ka shfrytëzuar tashmë pothuajse gjithë fitimin që mund të japë rindërtimi me `frontier`. Me vetëm 300 iteracione, `rebuild` nuk gjen gjë të re. Lëvizjet e *bottleneck*-ut, përkundrazi, nxjerrin nga torso pikërisht kulmin që e përcakton gjerësinë, dhe kjo e ul gjerësinë në zonën ku torso është pothuajse klikë.
+- Në **easy dhe medium** fiton `rebuild`: e përmirëson GRASP-in (medium: −1,716,776 → −1,727,351), kurse lëvizjet e vogla (`insert`) në medium nuk japin **asnjë** përmirësim. Arsyeja është peizazhi me pllaja (seksioni 2.2): gjerësia ndryshon vetëm kur ndryshon struktura e madhe e rajonit, jo kur zhvendoset një kulm. Në easy, SA + insert dha rezultatin më të mirë individual (−1,821,361, seed 2). Kjo nuk erdhi nga kurba përfundimtare, por nga arkivi: SA lëviz shumë dhe arkivi mbledh pika të mira gjatë rrugës. Por të tre seed-et e tij janë shumë më të shpërndarë se ato të `rebuild`.
+- Në **hard** fiton `insert` (−4,960,860 kundrejt −4,952,452), dhe është edhe 7 herë më i shpejtë (17 s kundrejt 123 s). Në hard, GRASP me rcl = 2 e ka shfrytëzuar tashmë pothuajse gjithë fitimin që mund të japë rindërtimi me `frontier`. Me vetëm 300 iteracione, `rebuild` nuk gjen gjë të re. Lëvizjet e *bottleneck*-ut, përkundrazi, nxjerrin nga torso pikërisht kulmin që e përcakton gjerësinë, dhe kjo e ul gjerësinë në zonën ku torso është pothuajse klikë.
 
-**SA kundrejt HC.** Me `rebuild`, SA është pak më i mirë se HC në mesatare (easy 0.9693 kundrejt 0.9689, medium 0.6721 kundrejt 0.6716), dhe ndryshimi është i vogël. Fqinjësia `rebuild` është vetë e rastësishme dhe e madhe, kështu që edhe HC del lehtë nga optimumet lokale.
+**SA kundrejt HC.** Me `rebuild`, SA është pak më i mirë se HC në mesatare (easy −1,820,547 kundrejt −1,820,328, medium −1,727,351 kundrejt −1,727,015), dhe ndryshimi është i vogël. Fqinjësia `rebuild` është vetë e rastësishme dhe e madhe, kështu që edhe HC del lehtë nga optimumet lokale.
 
 **Hard ka strukturë bërthamë–periferi.** 1200 kulme formojnë një bërthamë të dendur (dendësia 0.35, shkallët 250–540), dhe 1226 kulme formojnë komponente të rralla periferike të lidhura me bërthamën në pak pika. Çdo torso që përmban shumë kulme të bërthamës bëhet klikë, pra gjerësia ≈ madhësia e torsos. Prandaj w(t=0) = 499 për të gjitha metodat, dhe fitimi vjen nga torsot me më pak se ≈ 820 kulme.
 
-**Arkivi ndihmon shumë.** Bashkimi i arkivave të të gjitha ekzekutimeve është gjithmonë më i mirë se çdo ekzekutim i vetëm (easy 0.9723 kundrejt 0.9705, hard 0.2413 kundrejt 0.2408). Pikat e ndryshme të frontës vijnë nga permutacione të ndryshme.
+**Arkivi ndihmon shumë.** Bashkimi i arkivave të të gjitha ekzekutimeve është gjithmonë më i mirë se çdo ekzekutim i vetëm (easy −1,822,584 kundrejt −1,821,361, hard −4,962,898 kundrejt −4,962,237). Pikat e ndryshme të frontës vijnë nga permutacione të ndryshme.
 
 ## 10. Kufizimet dhe hapat e ardhshëm
 
 - Python-i e kufizon numrin e iteracioneve, sidomos për hard (0.35 s për iteracion). Vlerësimi inkremental (rillogaritja vetëm nga pozita k, kur prefiksi nuk ndryshon) do të lejonte shumë më tepër iteracione.
 - Kërkimi optimizon kurbën e një permutacioni, kurse dorëzimi është bashkësi permutacionesh. Një qasje me shumë objektiva (p.sh. kërkim i veçantë për çdo pikë të frontës) do ta shfrytëzonte më mirë limitin e 20 vektorëve.
 - Për hard, një ndërtim që e njeh strukturën (zgjedh një nënbashkësi të vogël S të bërthamës dhe vetëm komponentet periferike që lidhen vetëm me S) mund ta përmirësojë shumë frontën.
-- Pika referuese e hypervolume është zgjedhja jonë; vlerat absolute mund të ndryshojnë nga ato të platformës.
+- Rezultatet janë me buxhet të vogël (3000 iteracione, ose 300 për hard). Me `--time` programi mund të ekzekutohet për orë të tëra, p.sh. `python torso_decomposition.py hard -n insert --time 7200 --save`, dhe zakonisht e përmirëson pak score-in.
 
 ## Referenca
 
@@ -277,5 +304,6 @@ Për torso më të madh se ≈ 820 kulme, gjerësia mbetet afër kufirit 500. N�
 - T. A. Feo, M. G. C. Resende, *Greedy Randomized Adaptive Search Procedures*, Journal of Global Optimization 6, 1995.
 - S. Kirkpatrick, C. D. Gelatt, M. P. Vecchi, *Optimization by Simulated Annealing*, Science 220, 1983.
 - G. Schrimpf, J. Schneider, H. Stamm-Wilbrandt, G. Dueck, *Record Breaking Optimization Results Using the Ruin and Recreate Principle*, Journal of Computational Physics 159, 2000.
+- ESA Advanced Concepts Team, leaderboard dhe kodi i vlerësimit (`graph_torso_udp`), https://optimise.esa.int/challenge/spoc-3-torso-decompositions/About
 - E. Zitzler, L. Thiele, *Multiobjective Optimization Using Evolutionary Algorithms — A Comparative Case Study* (hypervolume), PPSN V, 1998.
 - S. Russell, P. Norvig, *Artificial Intelligence: A Modern Approach*, kap. 4 (Local Search).

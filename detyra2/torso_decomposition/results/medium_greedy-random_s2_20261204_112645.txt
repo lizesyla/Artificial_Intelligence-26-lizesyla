@@ -1,0 +1,11 @@
+Instance : medium  (n = 1399 nodes, m = 13799 edges)
+Algorithm: greedy   start: random   seed: 2
+Time     : 0.0 s
+Width of the whole permutation (t = 0): start 501, best 501
+Curve hypervolume (normalised): start 0.6419 -> final 0.6419
+Archive  : 1 Pareto points, HV(all) = 0.6419
+Submission: 1 vectors, hypervolume = 1,256,302 (normalised 0.6419)
+SCORE (as on the ESA leaderboard, -hypervolume): -1,256,302
+
+    t   torso size   width
+    0         1399     501

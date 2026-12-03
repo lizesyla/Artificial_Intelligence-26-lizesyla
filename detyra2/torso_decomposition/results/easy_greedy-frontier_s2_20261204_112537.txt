@@ -1,0 +1,30 @@
+Instance : easy  (n = 1357 nodes, m = 2280 edges)
+Algorithm: greedy   start: frontier   seed: 2
+Time     : 0.0 s
+Width of the whole permutation (t = 0): start 26, best 26
+Curve hypervolume (normalised): start 0.9819 -> final 0.9819
+Archive  : 27 Pareto points, HV(all) = 0.9819
+Submission: 20 vectors, hypervolume = 1,808,187 (normalised 0.9819)
+SCORE (as on the ESA leaderboard, -hypervolume): -1,808,187
+
+    t   torso size   width
+    0         1357      26
+ 1175          182      25
+ 1182          175      24
+ 1189          168      23
+ 1196          161      22
+ 1203          154      21
+ 1210          147      20
+ 1217          140      19
+ 1224          133      18
+ 1231          126      17
+ 1238          119      16
+ 1245          112      15
+ 1252          105      14
+ 1295           62      13
+ 1302           55      12
+ 1309           48      11
+ 1316           41      10
+ 1330           27       8
+ 1344           13       6
+ 1353            4       3

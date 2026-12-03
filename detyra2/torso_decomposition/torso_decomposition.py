@@ -23,7 +23,8 @@ Two objectives (a Pareto problem):
     1. torso size n - t  -> as LARGE as possible  (t as small as possible)
     2. torso width       -> as SMALL as possible
 Up to 20 vectors may be submitted; they are scored with the HYPERVOLUME of
-the points (t, width).  Widths above 500 count as 501.
+the points (t, width).  If any elimination step has out-degree > 500,
+the vector counts as width 501 (official rule).
 
 How we solve it
 ---------------
@@ -85,6 +86,10 @@ DATA_DIR = os.path.join(HERE, "data")
 RESULTS_DIR = os.path.join(HERE, "results")
 
 WIDTH_CAP = 501          # widths > 500 are scored as 501 (challenge rules)
+# Official scoring (ESA graph_torso_udp + pygmo): hypervolume of the points
+# (t, width), both minimised, against the reference point (n, n).  A point
+# counts if t < n and width < n - also a capped point with width 501.  The
+# leaderboard shows score = -HV, so MORE NEGATIVE IS BETTER.
 MAX_VECTORS = 20         # at most 20 decision vectors per submission
 CHALLENGE_ID = "spoc-3-torso-decompositions"
 PROBLEM_IDS = {"easy": "small-graph", "medium": "medium-graph", "hard": "large-graph"}
@@ -211,14 +216,19 @@ def out_degrees_naive(g: Graph, perm: Sequence[int]) -> List[int]:
 
 
 def width_curve(out: Sequence[int]) -> List[int]:
-    """w[t] = width of the torso made of positions t..n-1 (capped at 501)."""
+    """w[t] = width of the torso made of positions t..n-1.
+    Official rule (ESA graph_torso_udp): the cap of 500 applies to EVERY
+    elimination step, also to the steps before t.  If any step of the
+    permutation has out-degree > 500, the vector scores width 501 for every t."""
     n = len(out)
+    if n and max(out) >= WIDTH_CAP:
+        return [WIDTH_CAP] * n
     w = [0] * n
     best = 0
     for i in range(n - 1, -1, -1):
         if out[i] > best:
             best = out[i]
-        w[i] = best if best < WIDTH_CAP else WIDTH_CAP
+        w[i] = best
     return w
 
 
@@ -232,26 +242,33 @@ def fitness(g: Graph, x: Sequence[int]) -> Tuple[int, int]:
 
 
 def curve_area(w: Sequence[int]) -> int:
-    """Hypervolume of ALL points (t, w[t]) w.r.t. the reference (n, 501).
+    """Hypervolume of ALL points (t, w[t]) w.r.t. the reference (n, n).
     w is non-increasing, so the dominated area is a sum of unit columns."""
-    return sum(WIDTH_CAP - v for v in w)
+    n = len(w)
+    return sum(n - v for v in w if v < n)
 
 
 def hypervolume(points: Sequence[Tuple[int, int]], n: int) -> int:
-    """Exact 2-D hypervolume of (t, width) points, both minimised,
-    reference point (n, 501)."""
-    pts = sorted(set((t, w) for t, w in points if t < n and w < WIDTH_CAP))
-    area, best_w = 0, WIDTH_CAP
+    """Exact 2-D hypervolume of (t, width) points, both minimised, against
+    the official reference point (n, n)."""
+    pts = sorted(set((t, w) for t, w in points if t < n and w < n))
+    area, best_w = 0, n
     for k, (t, w) in enumerate(pts):
         if w < best_w:
             best_w = w
         t_next = pts[k + 1][0] if k + 1 < len(pts) else n
-        area += (t_next - t) * (WIDTH_CAP - best_w)
+        area += (t_next - t) * (n - best_w)
     return area
 
 
+def official_score(area: int) -> int:
+    """The number shown on the ESA leaderboard: minus the hypervolume."""
+    return -area
+
+
 def normalised(area: float, n: int) -> float:
-    return area / (n * WIDTH_CAP)
+    """Hypervolume as a share of the whole box n x n (0..1)."""
+    return area / (n * n)
 
 
 # --------------------------------------------------------------------------
@@ -260,7 +277,7 @@ def normalised(area: float, n: int) -> float:
 class Archive:
     def __init__(self, n: int):
         self.n = n
-        self.best = [WIDTH_CAP] * n
+        self.best = [n + WIDTH_CAP] * n          # "nothing yet" (worse than any width)
         self.perm: List[Optional[Tuple[int, ...]]] = [None] * n
         self.updates = 0
 
@@ -287,7 +304,7 @@ class Archive:
 
     def pareto(self) -> List[Tuple[int, int]]:
         """Non-dominated (t, width) points, t ascending, width descending."""
-        pts, last = [], WIDTH_CAP
+        pts, last = [], self.n                  # only points with width < n count
         for t in range(self.n):
             if self.best[t] < last:
                 pts.append((t, self.best[t]))
@@ -307,7 +324,7 @@ def select_points(pareto: List[Tuple[int, int]], n: int, k: int = MAX_VECTORS
     if P <= k:
         return list(pareto)
     ts = [p[0] for p in pareto]
-    hs = [WIDTH_CAP - p[1] for p in pareto]
+    hs = [n - p[1] for p in pareto]
     NEG = -1
     g = [[(n - ts[i]) * hs[i] for i in range(P)]]
     choice: List[List[int]] = [[-1] * P]
@@ -663,7 +680,7 @@ def local_search(g: Graph, cfg: Config, rng: random.Random, perm: List[int],
             res.history.append((it, cur, hv20))
             if log:
                 log(f"  iter {it:>6}  current curve HV = {normalised(cur, n):.4f}   "
-                    f"archive HV20 = {normalised(hv20, n):.4f}")
+                    f"score of the best 20 points = {official_score(hv20):,}")
     res.iterations = it
     res.seconds = time.perf_counter() - t0
     res.final_curve = w
@@ -717,13 +734,14 @@ def print_run(res: Result) -> List[List[int]]:
               + (f", T0 = {res.t_start:.1f}" if cfg.algorithm == "sa" else ""))
     print(f"Time     : {res.seconds:.1f} s")
     print(f"Width of the whole permutation (t = 0): start {res.start_curve[0]}, "
-          f"best {arch.best[0]}")
+          f"best {min(arch.best[0], WIDTH_CAP)}")
     print(f"Curve hypervolume (normalised): start {normalised(res.start_area, g.n):.4f}"
           f" -> final {normalised(curve_area(res.final_curve), g.n):.4f}")
     print(f"Archive  : {len(arch.pareto())} Pareto points, HV(all) = "
           f"{normalised(arch.area(), g.n):.4f}")
-    print(f"Submission: {len(vectors)} vectors, HV20 = {hv20}  "
+    print(f"Submission: {len(vectors)} vectors, hypervolume = {hv20:,} "
           f"(normalised {normalised(hv20, g.n):.4f})")
+    print(f"SCORE (as on the ESA leaderboard, -hypervolume): {official_score(hv20):,}")
     print()
     print("    t   torso size   width")
     for t, wd in sorted(pts):
@@ -749,10 +767,10 @@ def save_run(text: str, res: Result, vectors: List[List[int]], submission: bool 
         "algorithm": cfg.algorithm, "start": cfg.start,
         "neighbourhood": cfg.neighbourhood if cfg.algorithm in ("hc", "sa") else "",
         "seed": cfg.seed, "iters": res.iterations, "seconds": f"{res.seconds:.1f}",
-        "width_t0_start": res.start_curve[0], "width_t0_best": arch.best[0],
+        "width_t0_start": res.start_curve[0], "width_t0_best": min(arch.best[0], WIDTH_CAP),
         "curve_hv_start": f"{normalised(res.start_area, g.n):.4f}",
         "curve_hv_final": f"{normalised(curve_area(res.final_curve), g.n):.4f}",
-        "hv20": hv20, "hv20_norm": f"{normalised(hv20, g.n):.4f}",
+        "hv20": hv20, "hv20_norm": f"{normalised(hv20, g.n):.4f}", "score": official_score(hv20),
         "python": sys.version.split()[0],
     }
     csv_path = os.path.join(RESULTS_DIR, "runs.csv")
@@ -809,7 +827,7 @@ def experiment(save: bool, instances=("easy", "medium", "hard"), seeds=(0, 1, 2)
         g = load_graph(inst)
         iters = default_iters(g, inst)
         out(f"=== {inst}: n = {g.n}, m = {g.m}, local search budget = {iters} iterations ===")
-        out(f"{'method':<18}{'seed':>5}{'w(t=0)':>8}{'curve HV':>10}{'HV20':>9}{'sec':>8}")
+        out(f"{'method':<18}{'seed':>5}{'w(t=0)':>8}{'curve HV':>10}{'score':>12}{'sec':>8}")
         combined = Archive(g.n)
         summary: Dict[str, List[float]] = {}
         for alg, start, nbh in methods:
@@ -819,24 +837,24 @@ def experiment(save: bool, instances=("easy", "medium", "hard"), seeds=(0, 1, 2)
                 combined.merge(r.archive)
                 vectors = submission_vectors(r.archive)
                 pts = [(x[-1], r.archive.best[x[-1]]) for x in vectors]
-                hv20 = normalised(hypervolume(pts, g.n), g.n)
+                score = official_score(hypervolume(pts, g.n))
                 name = method_name(cfg)
-                summary.setdefault(name, []).append(hv20)
-                out(f"{name:<18}{s:>5}{r.archive.best[0]:>8}"
+                summary.setdefault(name, []).append(score)
+                out(f"{name:<18}{s:>5}{min(r.archive.best[0], WIDTH_CAP):>8}"
                     f"{normalised(curve_area(r.final_curve), g.n):>10.4f}"
-                    f"{hv20:>9.4f}{r.seconds:>8.1f}")
+                    f"{score:>12,}{r.seconds:>8.1f}")
                 if save:
                     buf = io.StringIO()
                     with redirect_stdout(buf):
                         print_run(r)
                     save_run(buf.getvalue(), r, vectors, submission=False)
         out("")
-        out(f"{'method':<18}{'HV20 mean':>10}{'best':>9}")
+        out(f"{'method':<18}{'mean score':>13}{'best score':>13}")
         for name, vals in summary.items():
-            out(f"{name:<18}{sum(vals) / len(vals):>10.4f}{max(vals):>9.4f}")
+            out(f"{name:<18}{round(sum(vals) / len(vals)):>13,}{min(vals):>13,}")
         vectors = submission_vectors(combined)
         pts = [(x[-1], combined.best[x[-1]]) for x in vectors]
-        out(f"{'all runs combined':<18}{'':>10}{normalised(hypervolume(pts, g.n), g.n):>9.4f}")
+        out(f"{'all runs combined':<18}{'':>13}{official_score(hypervolume(pts, g.n)):>13,}")
         if save:
             os.makedirs(RESULTS_DIR, exist_ok=True)
             path = os.path.join(RESULTS_DIR, f"best_submission_{inst}.json")
@@ -896,7 +914,9 @@ class TestEvaluation(unittest.TestCase):
         self.assertTrue(all(w[t] <= g.n - 1 - t for t in range(g.n)))
 
     def test_width_cap(self):
-        self.assertEqual(width_curve([800, 3, 0]), [WIDTH_CAP, 3, 0])
+        # one step over 500 anywhere -> width 501 for every t (official rule)
+        self.assertEqual(width_curve([800, 3, 0]), [WIDTH_CAP] * 3)
+        self.assertEqual(width_curve([500, 3, 0]), [500, 3, 0])
 
     def test_complete_graph(self):
         g = graph_from_edges(list(combinations(range(6), 2)))
@@ -905,9 +925,12 @@ class TestEvaluation(unittest.TestCase):
 
 class TestHypervolume(unittest.TestCase):
     def test_simple_hypervolume(self):
-        # n = 10, points (2, 500) and (5, 499): 3*1 + 5*2
-        self.assertEqual(hypervolume([(2, 500), (5, 499)], 10), 13)
-        self.assertEqual(hypervolume([(5, 499), (2, 500), (7, 501)], 10), 13)
+        # n = 10, reference (10, 10): points (2, 5) and (5, 4): 3*5 + 5*6
+        self.assertEqual(hypervolume([(2, 5), (5, 4)], 10), 45)
+        self.assertEqual(hypervolume([(5, 4), (2, 5), (7, 6), (1, 10)], 10), 45)
+        # a capped point (width 501) still counts when n > 501
+        self.assertEqual(hypervolume([(0, 501)], 1000), 1000 * 499)
+        self.assertEqual(official_score(45), -45)
 
     def test_curve_area_equals_hypervolume(self):
         rng = random.Random(3)
@@ -920,7 +943,7 @@ class TestHypervolume(unittest.TestCase):
         for _ in range(25):
             n = 60
             ts = sorted(rng.sample(range(n), rng.randint(1, 9)))
-            ws = sorted(rng.sample(range(WIDTH_CAP), len(ts)), reverse=True)
+            ws = sorted(rng.sample(range(n), len(ts)), reverse=True)
             pareto = list(zip(ts, ws))
             k = rng.randint(1, 4)
             got = hypervolume(select_points(pareto, n, k), n)
@@ -1047,7 +1070,8 @@ def main(argv=None) -> int:
         print(f"{len(pts)} valid vectors on {g.name} (n = {g.n})")
         for t, w in sorted(pts):
             print(f"  t = {t:>5}  torso size = {g.n - t:>5}  width = {w}")
-        print(f"HV = {hv}  (normalised {normalised(hv, g.n):.4f})")
+        print(f"Hypervolume = {hv:,}  (normalised {normalised(hv, g.n):.4f})")
+        print(f"SCORE (as on the ESA leaderboard): {official_score(hv):,}")
         return 0
     iters = a.iters
     if iters is None:

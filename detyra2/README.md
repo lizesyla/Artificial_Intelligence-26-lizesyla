@@ -20,7 +20,7 @@ Secila pjesë ka raportin e vet në shqip (`report.md`), testet automatike (`--t
 | 1 — Blocked N-Queens | Heuristika e propozuar h4 (admissible dhe consistent) zgjidh **70 nga 70** tabela me N = 8…32; h1 zgjidh 34, h2 30, h3 20 (limit 50 000 nyje). Raporti: [`blocked_queens/report.md`](blocked_queens/report.md) |
 | 2 — SAT | Formula me 1000 variabla kryesore dhe ≈ 42 000 klauzola; shembulli me 100 mysafirë zgjidhet për < 1 s. Thyerja e simetrisë i bën instancat UNSAT të provueshme (1–17 s, kundrejt > 120 s pa të). Raporti: [`sat_seating/report.md`](sat_seating/report.md) |
 | 3 — Killer Sudoku | MAC me GAC për kafazet zgjidh **12 nga 12** enigma (easy–expert); forward checking 9, backtracking i thjeshtë 4. Raporti: [`killer_sudoku/report.md`](killer_sudoku/report.md) |
-| 4 — Torso Decompositions | Hypervolume i normalizuar: easy 0.972, medium 0.677, hard 0.241 (min-degree: 0.956 / 0.487 / 0.102). Raporti: [`torso_decomposition/report.md`](torso_decomposition/report.md) |
+| 4 — Torso Decompositions | Score-i zyrtar (−hypervolume, si në leaderboard-in e ESA-s): easy −1,822,584, medium −1,730,979, hard −4,962,898 (afërsisht vendi 7, 5 dhe 6 në leaderboard). Raporti: [`torso_decomposition/report.md`](torso_decomposition/report.md) |
 
 ## Si ekzekutohet
 
