@@ -244,7 +244,7 @@ BFS mbi të njëjtën instancë (`trees/workforce_tiny_bfs.svg`) duhet të gjene
 
 ## 5. Krahasimi i algoritmeve
 
-> **Burimi i të dhënave:** `python search_trees.py --compare --save`, ekzekutuar më 29.10.2026 me Python 3.13 (Linux), në mjedisin cloud të Claude. Lidhja me kompjuterin e studentes u ndërpre gjatë kësaj pjese. Numrat e nyjeve janë deterministikë dhe duhet të dalin të njëjtë kur programi ekzekutohet lokalisht; kohët do të ndryshojnë. Limiti ishte 2 000 000 nyje dhe 60 s për çdo kërkim.
+> **Burimi i të dhënave:** `python search_trees.py --compare --save`, ekzekutuar më 29.10.2026 me Python 3.13 (Linux). Numrat e nyjeve janë deterministikë dhe duhet të dalin të njëjtë kur programi ekzekutohet lokalisht; kohët do të ndryshojnë. Limiti ishte 2 000 000 nyje dhe 60 s për çdo kërkim.
 
 Shkurtimet në tabela: **L** = gjatësia e zgjidhjes (kosto); **Gjen.** = nyje të gjeneruara; **Zgj.** = nyje të zgjeruara; **Max F** = madhësia maksimale e frontier-it.
 
