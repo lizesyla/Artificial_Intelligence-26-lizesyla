@@ -1,0 +1,29 @@
+side,depth,algorithm,nodes,leaves,cutoffs,time_ms,best_move,score_cp,score,principal_variation
+w,1,minimax,9,8,0,0.7,Qxd5,968,+9.68,1. Qxd5
+w,1,alphabeta,9,8,0,0.6,Qxd5,968,+9.68,1. Qxd5
+w,1,ordered,9,8,0,0.6,Qxd5,968,+9.68,1. Qxd5
+w,2,minimax,214,205,0,14.5,Qxd5,956,+9.56,1. Qxd5 f5
+w,2,alphabeta,185,176,2,12.3,Qxd5,956,+9.56,1. Qxd5 f5
+w,2,ordered,25,16,7,2.2,Qxd5,956,+9.56,1. Qxd5 f5
+w,3,minimax,4547,4332,0,352.5,Qxd5,995,+9.95,1. Qxd5 f6 2. Kf3
+w,3,alphabeta,914,771,116,65.2,Qxd5,995,+9.95,1. Qxd5 f6 2. Kf3
+w,3,ordered,126,101,14,8.7,Qxd5,995,+9.95,1. Qxd5 f6 2. Kf3
+w,4,minimax,109986,105423,0,8131.7,Qxd5,982,+9.82,1. Qxd5 f5 2. Kf3 Kf6
+w,4,alphabeta,9558,8718,581,631.0,Qxd5,982,+9.82,1. Qxd5 f5 2. Kf3 Kf6
+w,4,ordered,384,212,136,24.2,Qxd5,982,+9.82,1. Qxd5 f5 2. Kf3 Kf6
+w,5,alphabeta,68734,60061,7226,6565.6,Qxd5,1094,+10.94,1. Qxd5 Kf8 2. Qf3 f5 3. Qxf5+
+w,5,ordered,4680,4247,215,339.9,Qxd5,1094,+10.94,1. Qxd5 Kf8 2. Qf3 f5 3. Qxf5+
+b,1,minimax,29,28,0,3.1,Qxf3+,-1001,-10.01,1... Qxf3+
+b,1,alphabeta,29,28,0,4.2,Qxf3+,-1001,-10.01,1... Qxf3+
+b,1,ordered,29,28,0,5.6,Qxf3+,-1001,-10.01,1... Qxf3+
+b,2,minimax,508,479,0,54.9,Qxd4,-17,-0.17,1... Qxd4 2. Qxf7+
+b,2,alphabeta,145,116,26,12.0,Qxd4,-17,-0.17,1... Qxd4 2. Qxf7+
+b,2,ordered,90,61,25,12.2,Qxd4,-17,-0.17,1... Qxd4 2. Qxf7+
+b,3,minimax,12720,12212,0,1252.7,Qxd4,-266,-2.66,1... Qxd4 2. Kh2 Qxf2+
+b,3,alphabeta,3746,3528,109,262.2,Qxd4,-266,-2.66,1... Qxd4 2. Kh2 Qxf2+
+b,3,ordered,652,538,68,51.5,Qxd4,-266,-2.66,1... Qxd4 2. Kh2 Qxf2+
+b,4,minimax,289748,276990,0,32788.1,Qxd4,-88,-0.88,1... Qxd4 2. Kg1 Qa1+ 3. Qd1
+b,4,alphabeta,14296,11888,2124,2173.0,Qxd4,-88,-0.88,1... Qxd4 2. Kg1 Qa1+ 3. Qd1
+b,4,ordered,1650,955,589,451.9,Qxd4,-88,-0.88,1... Qxd4 2. Kg1 Qa1+ 3. Qd1
+b,5,alphabeta,176564,161646,10794,14557.7,Qxd4,-262,-2.62,1... Qxd4 2. Qc6 Qd2 3. Kf3 Qxf2+
+b,5,ordered,24661,20258,3021,1820.2,Qxd4,-262,-2.62,1... Qxd4 2. Qc6 Qd2 3. Kf3 Qxf2+

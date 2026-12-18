@@ -1,0 +1,44 @@
+
+=== I Bardhi në lëvizje ===  FEN: 8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8 w - - 0 1
+d=1 MiniMax                nyje=        9  koha=       0.7 ms  lëvizja=Qxd5    vlera=+9.68   
+d=1 Alpha-Beta             nyje=        9  koha=       0.6 ms  lëvizja=Qxd5    vlera=+9.68   
+d=1 Alpha-Beta + renditje  nyje=        9  koha=       0.6 ms  lëvizja=Qxd5    vlera=+9.68   
+      PV: 1. Qxd5
+d=2 MiniMax                nyje=      214  koha=      14.5 ms  lëvizja=Qxd5    vlera=+9.56   
+d=2 Alpha-Beta             nyje=      185  koha=      12.3 ms  lëvizja=Qxd5    vlera=+9.56   
+d=2 Alpha-Beta + renditje  nyje=       25  koha=       2.2 ms  lëvizja=Qxd5    vlera=+9.56   
+      PV: 1. Qxd5 f5
+d=3 MiniMax                nyje=     4547  koha=     352.5 ms  lëvizja=Qxd5    vlera=+9.95   
+d=3 Alpha-Beta             nyje=      914  koha=      65.2 ms  lëvizja=Qxd5    vlera=+9.95   
+d=3 Alpha-Beta + renditje  nyje=      126  koha=       8.7 ms  lëvizja=Qxd5    vlera=+9.95   
+      PV: 1. Qxd5 f6 2. Kf3
+d=4 MiniMax                nyje=   109986  koha=    8131.7 ms  lëvizja=Qxd5    vlera=+9.82   
+d=4 Alpha-Beta             nyje=     9558  koha=     631.0 ms  lëvizja=Qxd5    vlera=+9.82   
+d=4 Alpha-Beta + renditje  nyje=      384  koha=      24.2 ms  lëvizja=Qxd5    vlera=+9.82   
+      PV: 1. Qxd5 f5 2. Kf3 Kf6
+d=5 Alpha-Beta             nyje=    68734  koha=    6565.6 ms  lëvizja=Qxd5    vlera=+10.94  
+d=5 Alpha-Beta + renditje  nyje=     4680  koha=     339.9 ms  lëvizja=Qxd5    vlera=+10.94  
+      PV: 1. Qxd5 Kf8 2. Qf3 f5 3. Qxf5+
+
+=== I Ziu në lëvizje ===  FEN: 8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8 b - - 0 1
+d=1 MiniMax                nyje=       29  koha=       3.1 ms  lëvizja=Qxf3+   vlera=-10.01  
+d=1 Alpha-Beta             nyje=       29  koha=       4.2 ms  lëvizja=Qxf3+   vlera=-10.01  
+d=1 Alpha-Beta + renditje  nyje=       29  koha=       5.6 ms  lëvizja=Qxf3+   vlera=-10.01  
+      PV: 1... Qxf3+
+d=2 MiniMax                nyje=      508  koha=      54.9 ms  lëvizja=Qxd4    vlera=-0.17   
+d=2 Alpha-Beta             nyje=      145  koha=      12.0 ms  lëvizja=Qxd4    vlera=-0.17   
+d=2 Alpha-Beta + renditje  nyje=       90  koha=      12.2 ms  lëvizja=Qxd4    vlera=-0.17   
+      PV: 1... Qxd4 2. Qxf7+
+d=3 MiniMax                nyje=    12720  koha=    1252.7 ms  lëvizja=Qxd4    vlera=-2.66   
+d=3 Alpha-Beta             nyje=     3746  koha=     262.2 ms  lëvizja=Qxd4    vlera=-2.66   
+d=3 Alpha-Beta + renditje  nyje=      652  koha=      51.5 ms  lëvizja=Qxd4    vlera=-2.66   
+      PV: 1... Qxd4 2. Kh2 Qxf2+
+d=4 MiniMax                nyje=   289748  koha=   32788.1 ms  lëvizja=Qxd4    vlera=-0.88   
+d=4 Alpha-Beta             nyje=    14296  koha=    2173.0 ms  lëvizja=Qxd4    vlera=-0.88   
+d=4 Alpha-Beta + renditje  nyje=     1650  koha=     451.9 ms  lëvizja=Qxd4    vlera=-0.88   
+      PV: 1... Qxd4 2. Kg1 Qa1+ 3. Qd1
+d=5 Alpha-Beta             nyje=   176564  koha=   14557.7 ms  lëvizja=Qxd4    vlera=-2.62   
+d=5 Alpha-Beta + renditje  nyje=    24661  koha=    1820.2 ms  lëvizja=Qxd4    vlera=-2.62   
+      PV: 1... Qxd4 2. Qc6 Qd2 3. Kf3 Qxf2+
+
+Rezultatet u ruajtën në /sessions/rcw-01xtcwp7szasy7pzghh3tfsa/mnt/Artificial_Intelligence-26-lizesyla/detyra3/minimax_chess/results
