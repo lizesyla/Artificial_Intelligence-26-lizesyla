@@ -8,6 +8,7 @@
 | Skedari | Përmbajtja |
 |---|---|
 | `minimax_chess.py` | tabela e shahut dhe gjeneruesi i lëvizjeve ligjore, funksioni i vlerësimit, MiniMax, Alpha-Beta dhe Alpha-Beta me renditje të lëvizjeve, eksperimenti, 40 teste |
+| `ui_minimax_chess.py` | vizualizimi i kërkimit hap pas hapi me tkinter |
 | `results/results.md` | tabelat e plota të eksperimentit (të dyja palët, thellësitë 1–5) |
 | `results/runs.csv` | të njëjtat rezultate në CSV |
 | `results/nodes.png`, `results/time.png` | grafikët e nyjeve dhe të kohës sipas thellësisë |
@@ -26,6 +27,8 @@ python minimax_chess.py --side b --depth 6 --algo ordered
 python minimax_chess.py --side w --eval                 # ndarja e funksionit të vlerësimit
 python minimax_chess.py --experiment --save             # tabelat dhe grafikët e seksionit 6
 python minimax_chess.py --fen "<FEN>" --depth 3         # çdo pozicion tjetër
+python ui_minimax_chess.py                              # vizualizimi
+python ui_minimax_chess.py --selftest                   # vizualizimi = kërkimi i programit kryesor
 ```
 
 Programi nuk kërkon asnjë paketë të jashtme. `matplotlib` përdoret vetëm për grafikët e eksperimentit; nëse mungon, tabelat ruhen njësoj.
@@ -168,6 +171,19 @@ Në fundlojat me mbretëresha, shahet dhe kapjet janë zakonisht lëvizjet më t
 **Si numërohen nyjet.** Çdo thirrje e funksionit të kërkimit numërohet si një nyje, përfshirë rrënjën dhe gjethet. Koha matet me `time.perf_counter()` për të gjithë kërkimin, pa printimin.
 
 **Variacioni kryesor (PV)** është vargu i lëvizjeve që të dyja palët do të luanin sipas kërkimit. Ndërtohet nga lëvizja më e mirë e çdo nyjeje, e bashkuar me PV-në e fëmijës së saj.
+
+### 4.4 Vizualizimi
+
+`ui_minimax_chess.py` e shfaq kërkimin hap pas hapi. Mund të zgjidhet pala në lëvizje, thellësia (1–6) dhe algoritmi. Dritarja tregon:
+
+- **tabelën** me pozicionin e nyjes që po shqyrtohet, ku lëvizja e fundit e rrugës shënohet me të verdhë dhe mbreti në shah me të kuqe;
+- **rrugën aktuale** nga rrënja deri te nyja, me palën në lëvizje (MAX/MIN) dhe vlerat α dhe β në çdo nivel;
+- **lëvizjet e rrënjës** me vlerat e tyre. Te Alpha-Beta, vlera "≤ v" ose "≥ v" (me gri) tregon se për atë lëvizje mjaftoi një kufi dhe vlera e saktë nuk u llogarit;
+- **ditarin** me hyrjet në nyje, vlerësimet e gjetheve dhe prerjet;
+- **krahasimin** e të tre algoritmeve në thellësinë e zgjedhur (nyjet, koha, lëvizja, vlera);
+- pas përfundimit, **variacionin kryesor**, që luhet lëvizje pas lëvizjeje në tabelë.
+
+Kërkimi hap pas hapi (`SteppingSearch`) është një version gjenerator i `minimax()` dhe `alphabeta()`, me të njëjtën renditje lëvizjesh dhe të njëjtat krahasime. `python ui_minimax_chess.py --selftest` verifikon në 22 raste (të dyja palët, thellësitë 1–4, të tre algoritmet) që jep të njëjtën vlerë, të njëjtin variacion kryesor dhe të njëjtin numër nyjesh, gjethesh dhe prerjesh si programi kryesor.
 
 ## 5. Rezultatet për të dyja palët
 

@@ -13,6 +13,9 @@ python minimax_chess.py --side w --eval                 # ndarja e funksionit t�
 python minimax_chess.py --experiment --save             # rezultatet në results/
 python minimax_chess.py --fen "<FEN>" --depth 3         # çdo pozicion tjetër
 python minimax_chess.py --perft 4                       # numri i pozicioneve ligjore
+python ui_minimax_chess.py                              # vizualizimi i kërkimit hap pas hapi
+python ui_minimax_chess.py --selftest                   # vizualizimi = kërkimi i programit kryesor
+python ui_minimax_chess.py --letters                    # figurat si shkronja, nëse fonti nuk ka simbolet e shahut
 ```
 
 | Opsioni | Kuptimi |

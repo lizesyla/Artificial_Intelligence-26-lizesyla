@@ -6,7 +6,7 @@ Përshkrimi i detyrës: [Detyra3.md](https://github.com/adrianymeri/Artificial-I
 
 | Problemi | Teknika | Dosja | Statusi |
 |---|---|---|---|
-| Analiza e fundlojës `8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8` për të dyja palët | MiniMax, Alpha-Beta Pruning, Alpha-Beta me renditje të lëvizjeve; gjenerues i plotë lëvizjesh i verifikuar me perft | [`minimax_chess/`](minimax_chess/) | ✅ gati |
+| Analiza e fundlojës `8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8` për të dyja palët | MiniMax, Alpha-Beta Pruning, Alpha-Beta me renditje të lëvizjeve; gjenerues i plotë lëvizjesh i verifikuar me perft; vizualizim me tkinter | [`minimax_chess/`](minimax_chess/) | ✅ gati |
 
 Raporti në shqip: [`minimax_chess/report.md`](minimax_chess/report.md) · Rezultatet e plota: [`minimax_chess/results/results.md`](minimax_chess/results/results.md)
 
@@ -33,4 +33,5 @@ python minimax_chess.py --test                  # 40 teste
 python minimax_chess.py --side w --depth 4      # i Bardhi në lëvizje
 python minimax_chess.py --side b --depth 4      # i Ziu në lëvizje
 python minimax_chess.py --experiment --save     # tabelat dhe grafikët
+python ui_minimax_chess.py                      # vizualizimi (tkinter)
 ```
