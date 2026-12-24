@@ -202,7 +202,7 @@ Matjet janë bërë në kompjuterin tim (AMD Ryzen 5 5500H, Python 3.10, Linux).
 
 \* Thellësia 6 vetëm me Alpha-Beta + renditje (`--depth 6 --algo ordered`).
 
-**Lëvizja më e mirë: 1. Qxd5.** Gjendet që në thellësinë 1 dhe nuk ndryshon në asnjë thellësi. I Bardhi merr mbretëreshën e pambrojtur dhe mbetet me mbretëreshë kundër dy ushtarëve, një pozicion i fituar. Variacionet e mëtejshme tregojnë se i Bardhi e afron mbretin (Kf3) dhe në thellësi 5 fiton edhe një ushtar (Qxf5+).
+**Lëvizja më e mirë: 1. Qxd5.** Gjendet që në thellësinë 1 dhe nuk ndryshon në asnjë thellësi. I Bardhi merr mbretëreshën e pambrojtur dhe mbetet me mbretëreshë kundër dy ushtarëve, një pozicion i fituar. Variacionet në thellësitë 3, 4 dhe 6 tregojnë se i Bardhi e afron mbretin (Kf3). Në thellësinë 5 variacioni përfundon me `3. Qxf5+`, por ky nuk është fitim i vërtetë i një ushtari: i Ziu e merr mbretëreshën me `3... gxf5`, dhe kërkimi ndalon para se ta shohë këtë përgjigje. Prandaj vlera +10.94 është e mbivlerësuar nga efekti i horizontit (shih seksionin 5.2).
 
 ### 5.2 I Ziu në lëvizje
 
